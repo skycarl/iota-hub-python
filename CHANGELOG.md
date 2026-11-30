@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.0 - 2026-11-30
+
+The Hub now reads every member of Hristo Pavlov's published JSON report
+format (http://www.hristopavlov.net/json-report-format.html).
+
+- **Changed:** `report_details.double_stars[].star_b.doubtful` is text, the
+  reason for a `Doubtful` verdict, as the format defines it. It was a
+  boolean. Earlier releases fail to read an observation whose report gives a
+  reason, so upgrade.
+- `report_details.timing_detail` adds the shutter values: `shutter`,
+  `rolling_corrections`, `total_timing_correction_ms`, `star_line`,
+  `frame_height`, `readout_time_ms`, `readout_error_ms` and
+  `readout_correction_ms`.
+- `report_details.timing_corrections` holds the corrections the observer
+  entered when reporting, and `report_details.user_selected_events` the
+  events they selected on the chart (1-based indexes into `events`).
+- Each double star adds `star_b.z` and `hints`: the brighter and fainter
+  star's events and their magnitudes per band.
+- `spec/openapi.json` is re-vendored from production.
+
 ## 1.2.0 - 2026-11-25
 
 - `report_details.events` lists every event of a Tangra JSON report in report
