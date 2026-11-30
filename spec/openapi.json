@@ -1327,7 +1327,7 @@
                 "type": "null"
               }
             ],
-            "description": "'matched' (the server's auto-match, or a confirmed match), 'picked' (a candidate chosen), 'pasted' (a link supplied), 'report' (the OWC event the Tangra JSON report named \u2014 see `resolution.report_check`), 'proceed_unlinked' (deliberately no link), or null (unresolved).",
+            "description": "'matched' (the server's auto-match, or a confirmed match), 'picked' (a candidate chosen), 'pasted' (a link supplied), 'report' (the OWC event the JSON report named \u2014 see `resolution.report_check`), 'proceed_unlinked' (deliberately no link), or null (unresolved).",
             "title": "Choice"
           },
           "owc_event_id": {
@@ -1541,7 +1541,7 @@
                 "type": "null"
               }
             ],
-            "description": "The OWC event the Tangra JSON report named (`report_details.prediction.owc_event_id`), when this resolution checked it. Null otherwise.",
+            "description": "The OWC event the JSON report named (`report_details.prediction.owc_event_id`), when this resolution checked it. Null otherwise.",
             "title": "Report Owc Event Id"
           },
           "resolved_at": {
@@ -1945,7 +1945,7 @@
                 "type": "null"
               }
             ],
-            "description": "Report-derived: the station, for an observer who ran several \u2014 a Tangra JSON report's submission station, or the number in an NA report filename, after the result ('..._POS-2.xlsx') or after the surname ('..._Dunham_2_POS.xlsx'). Null otherwise.",
+            "description": "Report-derived: the station, for an observer who ran several \u2014 a JSON report's submission station, or the number in an NA report filename, after the result ('..._POS-2.xlsx') or after the surname ('..._Dunham_2_POS.xlsx'). Null otherwise.",
             "title": "Station"
           }
         },
@@ -2032,7 +2032,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the warnings the observer confirmed in Tangra before submitting (optionalData.analysis.acknowledgedMessages), verbatim as plain text",
+            "description": "JSON reports only: the warnings the observer confirmed in the program that wrote the report before submitting (optionalData.analysis.acknowledgedMessages), verbatim as plain text",
             "title": "Acknowledged Messages"
           },
           "aperture": {
@@ -2056,7 +2056,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the observation comment the report carries for the archive (reportData.comments), as plain text with its line breaks (LF). Not the observation's own comments, which are the reviewer note",
+            "description": "JSON reports only: the observation comment the report carries for the archive (reportData.comments), as plain text with its line breaks (LF). Not the observation's own comments, which are the reviewer note",
             "title": "Archive Comment"
           },
           "camera_model_for_delays": {
@@ -2068,7 +2068,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the camera model whose instrumental delays were used (optionalData.equipment.cameraModelForDelays)",
+            "description": "JSON reports only: the camera model whose instrumental delays were used (optionalData.equipment.cameraModelForDelays)",
             "title": "Camera Model For Delays"
           },
           "clouds": {
@@ -2104,7 +2104,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the single disappearance error (\u00b1), seconds, a 1-sigma (68 % confidence) half-width",
+            "description": "JSON reports only: the single disappearance error (\u00b1), seconds, a 1-sigma (68 % confidence) half-width",
             "title": "D Err"
           },
           "d_err_68": {
@@ -2152,7 +2152,7 @@
                 "type": "null"
               }
             ],
-            "description": "Disappearance time as the observer entered it; ISO 8601 time of day (UTC), e.g. '04:12:07.245000'. Null for a Tangra JSON report, whose times are already corrected",
+            "description": "Disappearance time as the observer entered it; ISO 8601 time of day (UTC), e.g. '04:12:07.245000'. Null for a JSON report, whose times are already corrected",
             "title": "D Uncorrected"
           },
           "detector_model": {
@@ -2179,7 +2179,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: Tangra's double-star analysis (optionalData.analysis.doubleStars), one entry per pair of events",
+            "description": "JSON reports only: the report's double-star analysis (optionalData.analysis.doubleStars), one entry per pair of events",
             "title": "Double Stars"
           },
           "events": {
@@ -2194,7 +2194,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: every event of the report (reportData.events), in report order, the first included. Several for a double star or an asteroid's satellite. Null for a spreadsheet, a miss, or a report stored before events were read",
+            "description": "JSON reports only: every event of the report (reportData.events), in report order, the first included. Several for a double star or an asteroid's satellite. Null for a spreadsheet, a miss, or a report stored before events were read",
             "title": "Events"
           },
           "f_ratio": {
@@ -2230,7 +2230,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the light curve sent"
+            "description": "JSON reports only: the light curve sent"
           },
           "observers_more_than_listed": {
             "anyOf": [
@@ -2241,7 +2241,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: reportData.observers.moreThanListed (more observers than the names listed, 'et al.')",
+            "description": "JSON reports only: reportData.observers.moreThanListed (more observers than the names listed, 'et al.')",
             "title": "Observers More Than Listed"
           },
           "ote_used": {
@@ -2265,7 +2265,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: where the event was identified from"
+            "description": "JSON reports only: where the event was identified from"
           },
           "r_corrected": {
             "anyOf": [
@@ -2288,7 +2288,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the single reappearance error (\u00b1), seconds, a 1-sigma (68 % confidence) half-width",
+            "description": "JSON reports only: the single reappearance error (\u00b1), seconds, a 1-sigma (68 % confidence) half-width",
             "title": "R Err"
           },
           "r_err_68": {
@@ -2348,7 +2348,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the recording's span"
+            "description": "JSON reports only: the recording's span"
           },
           "stability": {
             "anyOf": [
@@ -2395,7 +2395,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the region and station number"
+            "description": "JSON reports only: the region and station number"
           },
           "telescope_type": {
             "anyOf": [
@@ -2418,7 +2418,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the corrections the observer entered when reporting (optionalData.analysis.timingCorrections), already in every time and error"
+            "description": "JSON reports only: the corrections the observer entered when reporting (optionalData.analysis.timingCorrections), already in every time and error"
           },
           "timing_detail": {
             "anyOf": [
@@ -2429,7 +2429,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: delays and time-base values"
+            "description": "JSON reports only: delays and time-base values"
           },
           "timing_device": {
             "anyOf": [
@@ -2479,7 +2479,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the events the observer pointed out on the chart rather than the program finding them, as 1-based indexes into reportData.events (optionalData.analysis.userSelectedEvents)",
+            "description": "JSON reports only: the events the observer pointed out on the chart rather than the program finding them, as 1-based indexes into reportData.events (optionalData.analysis.userSelectedEvents)",
             "title": "User Selected Events"
           },
           "video_format": {
@@ -2499,7 +2499,7 @@
         "type": "object"
       },
       "PublicReportDoubleStar": {
-        "description": "One entry of a Tangra JSON report's ``optionalData.analysis.doubleStars``:\nthe two events of a double star and how the light splits between them.",
+        "description": "One entry of a JSON report's ``optionalData.analysis.doubleStars``:\nthe two events of a double star and how the light splits between them.",
         "properties": {
           "arrangement": {
             "anyOf": [
@@ -2701,7 +2701,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra's test of star B"
+            "description": "The report's test of star B"
           }
         },
         "title": "PublicReportDoubleStar",
@@ -2754,7 +2754,7 @@
         "type": "object"
       },
       "PublicReportEvent": {
-        "description": "One event (a disappearance/reappearance pair) of a Tangra JSON report.\n\nA double star or an asteroid's satellite gives one report several events;\nthe first is also the report's top-level ``d_corrected`` / ``r_corrected``\n/ ``d_err`` / ``r_err``.",
+        "description": "One event (a disappearance/reappearance pair) of a JSON report.\n\nA double star or an asteroid's satellite gives one report several events;\nthe first is also the report's top-level ``d_corrected`` / ``r_corrected``\n/ ``d_err`` / ``r_err``.",
         "properties": {
           "d_corrected": {
             "anyOf": [
@@ -2765,7 +2765,7 @@
                 "type": "null"
               }
             ],
-            "description": "Disappearance time (already corrected by Tangra); ISO 8601 time of day (UTC), e.g. '04:12:07.245000'",
+            "description": "Disappearance time (already corrected in the report); ISO 8601 time of day (UTC), e.g. '04:12:07.245000'",
             "title": "D Corrected"
           },
           "d_err": {
@@ -2789,7 +2789,7 @@
                 "type": "null"
               }
             ],
-            "description": "Reappearance time (already corrected by Tangra); ISO 8601 time of day (UTC), e.g. '04:12:07.245000'",
+            "description": "Reappearance time (already corrected in the report); ISO 8601 time of day (UTC), e.g. '04:12:07.245000'",
             "title": "R Corrected"
           },
           "r_err": {
@@ -2827,7 +2827,7 @@
         "type": "object"
       },
       "PublicReportLightCurve": {
-        "description": "A Tangra JSON report's ``optionalData.lightCurve``: the light curve\nfile sent with the report.",
+        "description": "A JSON report's ``optionalData.lightCurve``: the light curve\nfile sent with the report.",
         "properties": {
           "comparison_stars": {
             "anyOf": [
@@ -3024,7 +3024,7 @@
         "type": "object"
       },
       "PublicReportPrediction": {
-        "description": "A Tangra JSON report's ``optionalData.prediction``: where the event\nwas identified from.",
+        "description": "A JSON report's ``optionalData.prediction``: where the event\nwas identified from.",
         "properties": {
           "owc_event_id": {
             "anyOf": [
@@ -3047,7 +3047,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where the event came from, as Tangra writes it: OccultWatcherCloudMyEvents, OccultWatcherCloudSearch, OccultLocal, Pasted",
+            "description": "Where the event came from, as the report writes it: OccultWatcherCloudMyEvents, OccultWatcherCloudSearch, OccultLocal, Pasted",
             "title": "Source"
           }
         },
@@ -3055,7 +3055,7 @@
         "type": "object"
       },
       "PublicReportRecording": {
-        "description": "A Tangra JSON report's ``optionalData.recording``: when the recording\nthe light curve came from starts and ends.",
+        "description": "A JSON report's ``optionalData.recording``: when the recording\nthe light curve came from starts and ends.",
         "properties": {
           "end_utc": {
             "anyOf": [
@@ -3121,7 +3121,7 @@
                 "type": "null"
               }
             ],
-            "description": "Latitude as entered, with its hemisphere, e.g. '32 13 18.1 N' (a Tangra JSON report gives signed decimal degrees)",
+            "description": "Latitude as entered, with its hemisphere, e.g. '32 13 18.1 N' (a JSON report gives signed decimal degrees)",
             "title": "Latitude"
           },
           "longitude": {
@@ -3133,7 +3133,7 @@
                 "type": "null"
               }
             ],
-            "description": "Longitude as entered, with its hemisphere, e.g. '110 56 41.2 W' (a Tangra JSON report gives signed decimal degrees)",
+            "description": "Longitude as entered, with its hemisphere, e.g. '110 56 41.2 W' (a JSON report gives signed decimal degrees)",
             "title": "Longitude"
           },
           "observing_location": {
@@ -3157,7 +3157,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the station's altitude as announced in OccultWatcher Cloud, with its unit, e.g. '780 m'",
+            "description": "JSON reports only: the station's altitude as announced in OccultWatcher Cloud, with its unit, e.g. '780 m'",
             "title": "Station Altitude"
           },
           "station_latitude": {
@@ -3169,7 +3169,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the station's latitude as announced in OccultWatcher Cloud, signed decimal degrees",
+            "description": "JSON reports only: the station's latitude as announced in OccultWatcher Cloud, signed decimal degrees",
             "title": "Station Latitude"
           },
           "station_longitude": {
@@ -3181,7 +3181,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra JSON reports only: the station's longitude as announced in OccultWatcher Cloud, signed decimal degrees",
+            "description": "JSON reports only: the station's longitude as announced in OccultWatcher Cloud, signed decimal degrees",
             "title": "Station Longitude"
           }
         },
@@ -3189,7 +3189,7 @@
         "type": "object"
       },
       "PublicReportStarB": {
-        "description": "Tangra's test of whether the second star of a double star is real.",
+        "description": "The report's test of whether the second star of a double star is real.",
         "properties": {
           "d_elsewhere": {
             "anyOf": [
@@ -3344,7 +3344,7 @@
                 "type": "null"
               }
             ],
-            "description": "Tangra's verdict, as written (e.g. 'Probable')",
+            "description": "The verdict, as written (e.g. 'Probable')",
             "title": "Verdict"
           },
           "z": {
@@ -3364,7 +3364,7 @@
         "type": "object"
       },
       "PublicReportSubmission": {
-        "description": "A Tangra JSON report's ``optionalData.submission`` region and station\nnumber (the announced station position is in the PII ``report_site``).",
+        "description": "A JSON report's ``optionalData.submission`` region and station\nnumber (the announced station position is in the PII ``report_site``).",
         "properties": {
           "region": {
             "anyOf": [
@@ -3375,7 +3375,7 @@
                 "type": "null"
               }
             ],
-            "description": "The region reported to, as Tangra writes it: Australasia, Europe, NorthAmerica, Other",
+            "description": "The region reported to, as the report writes it: Australasia, Europe, NorthAmerica, Other",
             "title": "Region"
           },
           "station_number": {
@@ -3395,7 +3395,7 @@
         "type": "object"
       },
       "PublicReportTimingCorrections": {
-        "description": "A Tangra JSON report's ``optionalData.analysis.timingCorrections``: the\ncorrections the observer entered when reporting, already in every time and\nerror reported.",
+        "description": "A JSON report's ``optionalData.analysis.timingCorrections``: the\ncorrections the observer entered when reporting, already in every time and\nerror reported.",
         "properties": {
           "acquisition_delay_ms": {
             "anyOf": [
@@ -3486,7 +3486,7 @@
         "type": "object"
       },
       "PublicReportTimingDetail": {
-        "description": "A Tangra JSON report's ``optionalData.timing`` beyond the video values:\nhow the camera's delays were handled and how good the time base is.",
+        "description": "A JSON report's ``optionalData.timing`` beyond the video values:\nhow the camera's delays were handled and how good the time base is.",
         "properties": {
           "acquisition_delay_ms": {
             "anyOf": [
@@ -3557,7 +3557,7 @@
                 "type": "null"
               }
             ],
-            "description": "How the camera's instrumental delays were dealt with, as Tangra writes it: AppliedByTangra, AppliedToLightCurve, AcquisitionDelayApplied, NotRequired, NotApplied (more may follow)",
+            "description": "How the camera's instrumental delays were dealt with, as the report writes it: AppliedByTangra, AppliedToLightCurve, AcquisitionDelayApplied, NotRequired, NotApplied (more may follow)",
             "title": "Instrumental Delays"
           },
           "readout_correction_ms": {
@@ -5120,7 +5120,7 @@
     },
     "/public/v1/observations/drafts": {
       "post": {
-        "description": "Create a draft and get an upload URL and form fields for each file. Upload each file directly to S3, then call `finalize`.\n\nThe Hub reads the observer, asteroid, star, time and result from the report spreadsheet or Tangra JSON report. These fields cannot be set in this request.\n\nThe optional `aperture_record` file can be a PyMovie `.pymovie` or Tangra `.lc` file, up to 500 MB.\n\nFor extra files such as plots or notes, use `slot: \"attachment\"` for each file. An observation can have up to 25 attachments, each up to 50 MB. Executables and scripts are not allowed. Save each returned `attachment_id` for finalization or removal.",
+        "description": "Create a draft and get an upload URL and form fields for each file. Upload each file directly to S3, then call `finalize`.\n\nThe Hub reads the observer, asteroid, star, time and result from the report spreadsheet or JSON report. These fields cannot be set in this request.\n\nThe optional `aperture_record` file can be a PyMovie `.pymovie` or Tangra `.lc` file, up to 500 MB.\n\nFor extra files such as plots or notes, use `slot: \"attachment\"` for each file. An observation can have up to 25 attachments, each up to 50 MB. Executables and scripts are not allowed. Save each returned `attachment_id` for finalization or removal.",
         "operationId": "public_create_draft",
         "parameters": [
           {
@@ -5465,7 +5465,7 @@
         ]
       },
       "patch": {
-        "description": "Update a draft's OWC link, asteroid confirmation, comments or required-file exemption. Fields omitted from the request stay unchanged. Changes start a new check run. Include the latest `version`; an outdated version returns `409 stale_version`.\n\nThe Hub tries to match an Occult Watcher Cloud (OWC) event after reading the report; a Tangra JSON report's `optionalData.prediction.owcEventId` is used as the link instead (`owc.choice` `report`), checked against OWC and dropped for the Hub's own match if OWC has no such event or it disagrees with the report. Every upload of a report that names an event sets it again, replacing a choice made here. Read `owc.resolution` for the result. To select an event yourself, set `owc_link_choice`:\n\n- `picked`: set `owc_event` to an ID from `owc.resolution.candidates`.\n- `pasted`: set `owc_event` to an OWC ID or URL. The Hub verifies it against OWC and the report.\n- `proceed_unlinked`: continue without an OWC link.\n\nReport fields cannot be edited here (`422 report_derived_fields`, with `details.fields`). OWC errors include `422 owc_not_a_candidate`, `422 owc_link_unparseable`, `422 owc_link_not_found`, `422 owc_link_mismatch` (with `details.violations`) and `503 owc_unavailable`.",
+        "description": "Update a draft's OWC link, asteroid confirmation, comments or required-file exemption. Fields omitted from the request stay unchanged. Changes start a new check run. Include the latest `version`; an outdated version returns `409 stale_version`.\n\nThe Hub tries to match an Occult Watcher Cloud (OWC) event after reading the report; a JSON report's `optionalData.prediction.owcEventId` is used as the link instead (`owc.choice` `report`), checked against OWC and dropped for the Hub's own match if OWC has no such event or it disagrees with the report. Every upload of a report that names an event sets it again, replacing a choice made here. Read `owc.resolution` for the result. To select an event yourself, set `owc_link_choice`:\n\n- `picked`: set `owc_event` to an ID from `owc.resolution.candidates`.\n- `pasted`: set `owc_event` to an OWC ID or URL. The Hub verifies it against OWC and the report.\n- `proceed_unlinked`: continue without an OWC link.\n\nReport fields cannot be edited here (`422 report_derived_fields`, with `details.fields`). OWC errors include `422 owc_not_a_candidate`, `422 owc_link_unparseable`, `422 owc_link_not_found`, `422 owc_link_mismatch` (with `details.violations`) and `503 owc_unavailable`.",
         "operationId": "public_update_draft",
         "parameters": [
           {
@@ -7413,7 +7413,7 @@
   "servers": [
     {
       "description": "API base URL for this deployment.",
-      "url": "https://d7gigln4gk.execute-api.us-west-2.amazonaws.com/dev/api"
+      "url": "https://api.iota-hub.com"
     }
   ],
   "tags": [
