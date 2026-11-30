@@ -362,7 +362,8 @@ class PublicReportStarB(_Public):
     """Tangra's test of whether the second star of a double star is real."""
 
     verdict: str | None = None
-    doubtful: bool | None = None
+    #: Why the verdict is ``Doubtful``, in words.
+    doubtful: str | None = None
     p_value: float | None = None
     p_value_is_bound: bool | None = None
     trials: int | None = None
@@ -374,6 +375,30 @@ class PublicReportStarB(_Public):
     slow_edge_fits_as_well: bool | None = None
     full_disappearance_p_value: float | None = None
     lifted_by_full_disappearance: bool | None = None
+    #: ``AABB`` only: the significance of the other dip (no trials or p-value).
+    z: float | None = None
+
+
+class PublicReportMagnitude(_Public):
+    """One band of a double star's magnitudes. ``mag_a`` is the brighter star
+    and ``mag_b`` the fainter one, whichever goes first."""
+
+    band: str | None = None
+    mag_a: float | None = None
+    mag_b: float | None = None
+    mag_a_error: float | None = None
+    mag_b_error: float | None = None
+    mag_together: float | None = None
+    catalogue_mag: float | None = None
+
+
+class PublicReportDoubleStarHints(_Public):
+    """A double star's magnitudes. ``brighter_event`` and ``fainter_event``
+    are 1-based indexes into ``events``."""
+
+    brighter_event: int | None = None
+    fainter_event: int | None = None
+    magnitudes: list[PublicReportMagnitude] | None = None
 
 
 class PublicReportDoubleStar(_Public):
@@ -398,6 +423,7 @@ class PublicReportDoubleStar(_Public):
     measured_drop: float | None = None
     predicted_drop: float | None = None
     star_b: PublicReportStarB | None = None
+    hints: PublicReportDoubleStarHints | None = None
 
 
 class PublicReportLightCurve(_Public):
@@ -444,6 +470,27 @@ class PublicReportTimingDetail(_Public):
     reliable_time_base: bool | None = None
     timestamp_jitter_3sigma_ms: float | None = None
     timestamp_jitter_frames: float | None = None
+    shutter: str | None = None
+    rolling_corrections: str | None = None
+    total_timing_correction_ms: float | None = None
+    star_line: int | None = None
+    frame_height: int | None = None
+    readout_time_ms: float | None = None
+    readout_error_ms: float | None = None
+    readout_correction_ms: float | None = None
+
+
+class PublicReportTimingCorrections(_Public):
+    """The corrections the observer entered when reporting a Tangra JSON
+    report. They are already in every time and error reported."""
+
+    offset_seconds: float | None = None
+    offset_reason: str | None = None
+    extra_error_ms: float | None = None
+    extra_error_reason: str | None = None
+    acquisition_delay_ms: float | None = None
+    reference_time_to_utc_offset_ms: float | None = None
+    errors_combined: str | None = None
 
 
 class PublicReportDetails(_Public):
@@ -490,6 +537,10 @@ class PublicReportDetails(_Public):
     acknowledged_messages: list[str] | None = None
     archive_comment: str | None = None
     observers_more_than_listed: bool | None = None
+    timing_corrections: PublicReportTimingCorrections | None = None
+    #: The events the observer selected on the chart: 1-based indexes into
+    #: ``events``.
+    user_selected_events: list[int] | None = None
 
 
 class PublicReportSite(_Public):

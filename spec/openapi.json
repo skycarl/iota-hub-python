@@ -2409,6 +2409,17 @@
             "description": "Telescope type",
             "title": "Telescope Type"
           },
+          "timing_corrections": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicReportTimingCorrections"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tangra JSON reports only: the corrections the observer entered when reporting (optionalData.analysis.timingCorrections), already in every time and error"
+          },
           "timing_detail": {
             "anyOf": [
               {
@@ -2455,6 +2466,21 @@
             ],
             "description": "Time source",
             "title": "Timing Source"
+          },
+          "user_selected_events": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tangra JSON reports only: the events the observer pointed out on the chart rather than the program finding them, as 1-based indexes into reportData.events (optionalData.analysis.userSelectedEvents)",
+            "title": "User Selected Events"
           },
           "video_format": {
             "anyOf": [
@@ -2571,6 +2597,17 @@
             "description": "What found the double star, as written",
             "title": "Found By"
           },
+          "hints": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicReportDoubleStarHints"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The two stars' magnitudes, when the report has any"
+          },
           "light_a": {
             "anyOf": [
               {
@@ -2668,6 +2705,52 @@
           }
         },
         "title": "PublicReportDoubleStar",
+        "type": "object"
+      },
+      "PublicReportDoubleStarHints": {
+        "description": "A double star's ``hints``: the two stars' magnitudes.",
+        "properties": {
+          "brighter_event": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brighter star's event: a 1-based index into reportData.events",
+            "title": "Brighter Event"
+          },
+          "fainter_event": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The fainter star's event: a 1-based index into reportData.events",
+            "title": "Fainter Event"
+          },
+          "magnitudes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicReportMagnitude"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One entry per band",
+            "title": "Magnitudes"
+          }
+        },
+        "title": "PublicReportDoubleStarHints",
         "type": "object"
       },
       "PublicReportEvent": {
@@ -2808,6 +2891,97 @@
           }
         },
         "title": "PublicReportLightCurve",
+        "type": "object"
+      },
+      "PublicReportMagnitude": {
+        "description": "One band of a double star's ``hints.magnitudes``. Here A is the brighter\nstar and B the fainter one, whichever goes first.",
+        "properties": {
+          "band": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The band, as written: V, R",
+            "title": "Band"
+          },
+          "catalogue_mag": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The star's magnitude in the prediction",
+            "title": "Catalogue Mag"
+          },
+          "mag_a": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The brighter star's magnitude from its drop",
+            "title": "Mag A"
+          },
+          "mag_a_error": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "mag_a's error",
+            "title": "Mag A Error"
+          },
+          "mag_b": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The fainter star's magnitude from its drop",
+            "title": "Mag B"
+          },
+          "mag_b_error": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "mag_b's error",
+            "title": "Mag B Error"
+          },
+          "mag_together": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The magnitude of the two stars together",
+            "title": "Mag Together"
+          }
+        },
+        "title": "PublicReportMagnitude",
         "type": "object"
       },
       "PublicReportParse": {
@@ -3044,13 +3218,13 @@
           "doubtful": {
             "anyOf": [
               {
-                "type": "boolean"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Tangra flags it doubtful",
+            "description": "Why the verdict is Doubtful, in words",
             "title": "Doubtful"
           },
           "full_disappearance_p_value": {
@@ -3172,6 +3346,18 @@
             ],
             "description": "Tangra's verdict, as written (e.g. 'Probable')",
             "title": "Verdict"
+          },
+          "z": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "AABB only: the significance of the other dip (there are no trials and no p-value then)",
+            "title": "Z"
           }
         },
         "title": "PublicReportStarB",
@@ -3206,6 +3392,97 @@
           }
         },
         "title": "PublicReportSubmission",
+        "type": "object"
+      },
+      "PublicReportTimingCorrections": {
+        "description": "A Tangra JSON report's ``optionalData.analysis.timingCorrections``: the\ncorrections the observer entered when reporting, already in every time and\nerror reported.",
+        "properties": {
+          "acquisition_delay_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Acquisition delay entered when reporting, milliseconds",
+            "title": "Acquisition Delay Ms"
+          },
+          "errors_combined": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How the extra error was combined, as written: quadrature",
+            "title": "Errors Combined"
+          },
+          "extra_error_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Extra error combined with each D and R error, milliseconds",
+            "title": "Extra Error Ms"
+          },
+          "extra_error_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason for the extra error",
+            "title": "Extra Error Reason"
+          },
+          "offset_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reason for the offset",
+            "title": "Offset Reason"
+          },
+          "offset_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Added to every time, seconds; positive when the recorded times were early",
+            "title": "Offset Seconds"
+          },
+          "reference_time_to_utc_offset_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Clock correction entered when reporting, milliseconds",
+            "title": "Reference Time To Utc Offset Ms"
+          }
+        },
+        "title": "PublicReportTimingCorrections",
         "type": "object"
       },
       "PublicReportTimingDetail": {
@@ -3259,6 +3536,18 @@
             "description": "The fit was done in time rather than in frames",
             "title": "Fitted In Time"
           },
+          "frame_height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The recorded frame's height, in lines",
+            "title": "Frame Height"
+          },
           "instrumental_delays": {
             "anyOf": [
               {
@@ -3270,6 +3559,42 @@
             ],
             "description": "How the camera's instrumental delays were dealt with, as Tangra writes it: AppliedByTangra, AppliedToLightCurve, AcquisitionDelayApplied, NotRequired, NotApplied (more may follow)",
             "title": "Instrumental Delays"
+          },
+          "readout_correction_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Readout correction already added to the times, milliseconds",
+            "title": "Readout Correction Ms"
+          },
+          "readout_error_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Extra error from the readout time, milliseconds, already combined with the D and R errors in quadrature",
+            "title": "Readout Error Ms"
+          },
+          "readout_time_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The frame's readout time, milliseconds",
+            "title": "Readout Time Ms"
           },
           "reference_time_to_utc_offset_ms": {
             "anyOf": [
@@ -3295,6 +3620,42 @@
             "description": "The recording's time base is reliable",
             "title": "Reliable Time Base"
           },
+          "rolling_corrections": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How a rolling shutter's corrections were given, as written: TotalTimingCorrection, FrameCenter, ReadoutCorrection, CombinedLineDelay",
+            "title": "Rolling Corrections"
+          },
+          "shutter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The camera's shutter, as written: Global, Rolling",
+            "title": "Shutter"
+          },
+          "star_line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The occulted star's line (y) in the frame, from 0",
+            "title": "Star Line"
+          },
           "timestamp_jitter_3sigma_ms": {
             "anyOf": [
               {
@@ -3318,6 +3679,18 @@
             ],
             "description": "Timestamp jitter, frames",
             "title": "Timestamp Jitter Frames"
+          },
+          "total_timing_correction_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The total timing correction as entered, milliseconds",
+            "title": "Total Timing Correction Ms"
           },
           "windows_clock_timestamps": {
             "anyOf": [
@@ -7040,7 +7413,7 @@
   "servers": [
     {
       "description": "API base URL for this deployment.",
-      "url": "https://api.iota-hub.com"
+      "url": "https://d7gigln4gk.execute-api.us-west-2.amazonaws.com/dev/api"
     }
   ],
   "tags": [

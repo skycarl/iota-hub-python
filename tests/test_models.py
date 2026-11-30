@@ -209,6 +209,43 @@ def test_report_details_carry_every_event_of_a_tangra_report():
     assert models.PublicReportEvent.model_validate({}).second_star is False
 
 
+def test_report_details_carry_every_member_of_the_published_format():
+    details = models.PublicReportDetails.model_validate(
+        {
+            "timing_detail": {"shutter": "Rolling", "star_line": 512},
+            "timing_corrections": {
+                "offset_seconds": 0.12,
+                "errors_combined": "quadrature",
+            },
+            "user_selected_events": [2],
+            "double_stars": [
+                {
+                    "star_b": {
+                        "verdict": "Doubtful",
+                        "doubtful": "The B step is near the noise level",
+                        "z": 3.4,
+                    },
+                    "hints": {
+                        "brighter_event": 2,
+                        "fainter_event": 1,
+                        "magnitudes": [{"band": "V", "mag_a": 12.1}],
+                    },
+                }
+            ],
+        }
+    )
+    assert details.timing_detail.shutter == "Rolling"
+    assert details.timing_detail.star_line == 512
+    assert details.timing_corrections.offset_seconds == 0.12
+    assert details.user_selected_events == [2]
+    pair = details.double_stars[0]
+    # starB.doubtful is the reason for a Doubtful verdict, in words.
+    assert pair.star_b.doubtful == "The B step is near the noise level"
+    assert pair.star_b.z == 3.4
+    assert pair.hints.brighter_event == 2
+    assert pair.hints.magnitudes[0].band == "V"
+
+
 def test_exchanged_keys_and_collect_codes_stay_out_of_repr():
     result = models.PublicKeyExchangeResult.model_validate(
         {
