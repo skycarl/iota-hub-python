@@ -787,6 +787,98 @@ def test_download_files_refuses_to_overwrite(client, mock_api, tmp_path):
     assert (tmp_path / "report.xlsx").read_bytes() == b"mine"
 
 
+def test_a_file_created_during_the_download_is_not_overwritten(
+    client, mock_api, tmp_path
+):
+    script_file_list(mock_api)
+    mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"fresh"))
+    report = tmp_path / "report.xlsx"
+
+    with pytest.raises(IotaHubError) as excinfo:
+        # The callback runs after the preflight check, like another writer.
+        client.download_files(
+            "observation",
+            OBS_ID,
+            tmp_path,
+            slot="report",
+            on_progress=lambda _: report.write_bytes(b"mine"),
+        )
+
+    assert excinfo.value.code == "file_exists"
+    assert report.read_bytes() == b"mine"
+    assert [path.name for path in tmp_path.iterdir()] == ["report.xlsx"]
+
+
+def test_without_hard_links_a_new_file_is_still_published(
+    client, mock_api, tmp_path, monkeypatch
+):
+    script_file_list(mock_api)
+    mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"fresh"))
+
+    def unsupported(*_args, **_kwargs):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(os, "link", unsupported)
+
+    client.download_files("observation", OBS_ID, tmp_path, slot="report")
+
+    assert (tmp_path / "report.xlsx").read_bytes() == b"fresh"
+    assert [path.name for path in tmp_path.iterdir()] == ["report.xlsx"]
+
+
+def test_without_hard_links_a_file_created_during_the_download_is_kept(
+    client, mock_api, tmp_path, monkeypatch
+):
+    script_file_list(mock_api)
+    mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"fresh"))
+    report = tmp_path / "report.xlsx"
+
+    def unsupported(*_args, **_kwargs):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(os, "link", unsupported)
+
+    with pytest.raises(IotaHubError) as excinfo:
+        client.download_files(
+            "observation",
+            OBS_ID,
+            tmp_path,
+            slot="report",
+            on_progress=lambda _: report.write_bytes(b"mine"),
+        )
+
+    assert excinfo.value.code == "file_exists"
+    assert report.read_bytes() == b"mine"
+    assert [path.name for path in tmp_path.iterdir()] == ["report.xlsx"]
+
+
+def symlink_or_skip(link, target):
+    """Plant a symlink, or skip where the platform will not let a test do so."""
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError) as exc:
+        pytest.skip(f"cannot create a symlink here: {exc}")
+
+
+def test_a_dangling_symlink_is_an_existing_file(client, mock_api, tmp_path):
+    script_file_list(mock_api)
+    mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"fresh"))
+    mock_api.add("GET", CURVE_URL, httpx.Response(200, content=b"t,v\n"))
+    curve = tmp_path / "curve.csv"
+    symlink_or_skip(curve, tmp_path / "missing")
+
+    with pytest.raises(IotaHubError) as excinfo:
+        client.download_files("observation", OBS_ID, tmp_path)
+
+    assert excinfo.value.code == "file_exists"
+    # Refused before any request: the link is untouched and nothing was written.
+    assert requests_to(mock_api, REPORT_URL) == []
+    assert requests_to(mock_api, CURVE_URL) == []
+    assert curve.is_symlink()
+    assert os.readlink(curve) == str(tmp_path / "missing")
+    assert not (tmp_path / "report.xlsx").exists()
+
+
 def test_download_files_overwrites_when_told_to(client, mock_api, tmp_path):
     script_file_list(mock_api)
     mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"fresh"))
@@ -798,7 +890,9 @@ def test_download_files_overwrites_when_told_to(client, mock_api, tmp_path):
     assert (tmp_path / "report.xlsx").read_bytes() == b"fresh"
 
 
-@pytest.mark.parametrize("filename", ["..", ".", "", "sub/.."])
+@pytest.mark.parametrize(
+    "filename", ["..", ".", "", "sub/..", "sub/", "sub/.", "a\x00b"]
+)
 def test_a_filename_that_names_no_file_is_refused(client, mock_api, tmp_path, filename):
     mock_api.json(
         "GET",
@@ -817,6 +911,7 @@ def test_a_filename_that_names_no_file_is_refused(client, mock_api, tmp_path, fi
             ],
         },
     )
+    mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"fresh"))
 
     with pytest.raises(IotaHubError) as excinfo:
         client.download_files("observation", OBS_ID, tmp_path)
@@ -958,10 +1053,11 @@ def test_a_refused_rename_is_not_writable_and_leaves_no_temp_file(
     def refuse(*_args, **_kwargs):
         raise PermissionError(13, "Permission denied")
 
+    # os.replace publishes an overwrite; a new file goes through _publish_new.
     monkeypatch.setattr(os, "replace", refuse)
 
     with pytest.raises(IotaHubError) as excinfo:
-        client.download_files("observation", OBS_ID, tmp_path)
+        client.download_files("observation", OBS_ID, tmp_path, overwrite=True)
 
     assert excinfo.value.code == "not_writable"
     assert excinfo.value.details["path"] == str(tmp_path / "report.xlsx")
