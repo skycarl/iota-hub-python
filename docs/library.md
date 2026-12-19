@@ -337,8 +337,9 @@ client.download_files("event", event_id, "downloads/", slot="occelmnt")
 the parameter names in the [API reference](https://iota-hub.com/developers/reference).
 
 If a destination file already exists, `download_files` raises `IotaHubError`
-with code `file_exists` before downloading anything. Pass `overwrite=True` to
-replace existing files.
+with code `file_exists` before downloading anything, or when a file appears at
+the destination during the download. Pass `overwrite=True` to replace
+existing files.
 Without reviewer access, an event's file list is empty until the event is `COMPLETE`.
 
 ## Errors

@@ -442,16 +442,9 @@ class WorkflowMixin:
                 )
         if not overwrite:
             for link, out in targets:
-                if os.path.exists(out):
-                    raise IotaHubError(
-                        "file_exists",
-                        f"{out} already exists.",
-                        hint=(
-                            "Download into another directory, or "
-                            "overwrite it (--force)."
-                        ),
-                        details={"path": str(out), "slot": link.slot},
-                    )
+                # lexists: a symlink is an existing file even when it dangles.
+                if os.path.lexists(out):
+                    raise _file_exists(out, link.slot)
 
         try:
             directory.mkdir(parents=True, exist_ok=True)
@@ -463,7 +456,7 @@ class WorkflowMixin:
         written: list[Path] = []
         for link, out in targets:
             _say(on_progress, f"Downloading {out.name}...")
-            self._download(link.url, out, slot=link.slot)
+            self._download(link.url, out, slot=link.slot, overwrite=overwrite)
             written.append(out)
         return written
 
@@ -524,7 +517,7 @@ class WorkflowMixin:
             idempotency_key=_idempotency_key(),
         )
 
-    def _download(self, url: str, out: Path, *, slot: str) -> None:
+    def _download(self, url: str, out: Path, *, slot: str, overwrite: bool) -> None:
         # ``self.http.client`` sends no API key of its own (the key is a
         # per-request header on API calls), which is what a presigned URL wants.
         #
@@ -548,10 +541,17 @@ class WorkflowMixin:
                 with open(temp, "xb") as handle:
                     for chunk in response.iter_bytes():
                         handle.write(chunk)
-            if os.name != "nt" and os.path.exists(out):
-                # An overwrite keeps the mode the caller gave the file.
-                shutil.copymode(out, temp)
-            os.replace(temp, out)
+            if overwrite:
+                # An overwrite keeps the mode the caller gave the file. A
+                # dangling symlink has no mode to keep, hence exists().
+                if os.name != "nt" and os.path.exists(out):
+                    shutil.copymode(out, temp)
+                os.replace(temp, out)
+            else:
+                _publish_new(temp, out)
+        except FileExistsError as exc:
+            # Created at ``out`` after the preflight check: kept, not replaced.
+            raise _file_exists(out, slot) from exc
         except httpx.HTTPError as exc:
             # The message names the file, not the URL: a presigned URL is a
             # credential for as long as it lasts.
@@ -826,15 +826,65 @@ def _not_writable(path: Path, cause: OSError) -> IotaHubError:
     )
 
 
+def _file_exists(path: Path, slot: str) -> IotaHubError:
+    return IotaHubError(
+        "file_exists",
+        f"{path} already exists.",
+        hint="Download into another directory, or overwrite it (--force).",
+        details={"path": str(path), "slot": slot},
+    )
+
+
+def _publish_new(temp: Path, out: Path) -> None:
+    """Give the finished ``temp`` the name ``out`` unless ``out`` exists.
+
+    The existence check and the publish are one operation, so a file or
+    symlink that appeared at ``out`` after the preflight check is never
+    replaced: ``FileExistsError`` is raised instead. ``temp`` is left for the
+    caller to remove.
+    """
+    if os.name == "nt":
+        # On Windows, rename refuses an existing destination.
+        os.rename(temp, out)
+        return
+    try:
+        # link() refuses an existing destination, including a symlink.
+        os.link(temp, out)
+    except FileExistsError:
+        raise
+    except OSError:
+        # No hard link (FAT, some network shares, ...): create ``out``
+        # exclusively and copy into it. A FileExistsError from this open
+        # propagates and leaves the other writer's file alone.
+        target = open(out, "xb")  # noqa: SIM115 -- closed by the with below
+        try:
+            with target, open(temp, "rb") as source:
+                shutil.copyfileobj(source, target)
+        except BaseException:
+            # Covers a failed copy and a failed flush on close alike, so an
+            # incomplete file never keeps the final name.
+            with contextlib.suppress(OSError):
+                os.unlink(out)
+            raise
+
+
 def _safe_name(link: PublicFileLink | PublicEventFileLink) -> str:
     """The file's bare name, refusing one that does not name a file.
 
-    ``filename`` comes from the server: everything but the last component is
-    dropped, and a name that leaves nothing to write to -- empty, ``.`` or
-    ``..`` -- is refused before any byte is written.
+    ``filename`` comes from the server: everything before the last path
+    separator is dropped. A name whose final component is empty (it ends in
+    a separator), ``.`` or ``..``, that contains NUL, or that the file system
+    cannot encode, is refused before any request.
     """
-    name = Path(link.filename).name
-    if name in {"", ".", ".."}:
+    # basename, not Path.name: Path normalizes "sub/" and "sub/." to "sub".
+    name = os.path.basename(link.filename)
+    try:
+        # Not every platform's fsencode rejects NUL, hence the check below.
+        os.fsencode(name)
+        encodable = True
+    except ValueError:  # UnicodeEncodeError, e.g. a lone surrogate on POSIX
+        encodable = False
+    if name in {"", ".", ".."} or "\x00" in link.filename or not encodable:
         raise IotaHubError(
             "download_failed",
             f"The API named a file this client will not write: {link.filename!r}.",

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.1 - 2026-12-19
+
+- `files download` without `--force` no longer replaces a file created at the
+  destination while the download was running. It fails with `file_exists` and
+  keeps that file.
+- A symlink at the destination counts as an existing file even when its target
+  is missing, so it is no longer replaced without `--force`.
+- A filename from the API that ends in `/`, ends in `/.`, contains a NUL
+  character or cannot be encoded for the file system is refused with
+  `download_failed` before anything is downloaded.
+
 ## 1.3.0 - 2026-11-30
 
 The Hub now reads every member of Hristo Pavlov's published JSON report
