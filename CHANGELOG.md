@@ -7,8 +7,9 @@
   keeps that file.
 - A symlink at the destination counts as an existing file even when its target
   is missing, so it is no longer replaced without `--force`.
-- A filename from the API that ends in `/`, ends in `/.` or contains a NUL
-  character is refused with `download_failed` before anything is downloaded.
+- A filename from the API that ends in `/`, ends in `/.`, contains a NUL
+  character or cannot be encoded for the file system is refused with
+  `download_failed` before anything is downloaded.
 
 ## 1.3.0 - 2026-11-30
 

@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import errno
+import io
+import json
 import os
 import re
+import shutil
 import stat
 from pathlib import Path
 
@@ -852,6 +856,50 @@ def test_without_hard_links_a_file_created_during_the_download_is_kept(
     assert [path.name for path in tmp_path.iterdir()] == ["report.xlsx"]
 
 
+class _FullDisk(io.BufferedWriter):
+    """A file whose buffered bytes cannot be flushed, as on a full disk."""
+
+    def flush(self):
+        raise OSError(errno.ENOSPC, "No space left on device")
+
+
+def _copy_fails(source, target):
+    target.write(source.read(2))
+    raise OSError(errno.ENOSPC, "No space left on device")
+
+
+@pytest.mark.skipif(os.name == "nt", reason="the copy fallback is POSIX only")
+@pytest.mark.parametrize("failure", ["copy", "flush"])
+def test_without_hard_links_a_failed_copy_leaves_no_file(
+    client, mock_api, tmp_path, monkeypatch, failure
+):
+    script_file_list(mock_api)
+    mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"fresh"))
+    report = tmp_path / "report.xlsx"
+
+    def unsupported(*_args, **_kwargs):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(os, "link", unsupported)
+    if failure == "copy":
+        monkeypatch.setattr(shutil, "copyfileobj", _copy_fails)
+    else:
+        real_open = open
+
+        def full_disk_open(file, mode="r", *args, **kwargs):
+            if Path(file) == report and mode == "xb":
+                return _FullDisk(io.FileIO(file, "xb"))
+            return real_open(file, mode, *args, **kwargs)
+
+        monkeypatch.setattr("iota_hub.workflow.open", full_disk_open, raising=False)
+
+    with pytest.raises(IotaHubError) as excinfo:
+        client.download_files("observation", OBS_ID, tmp_path, slot="report")
+
+    assert excinfo.value.code == "not_writable"
+    assert list(tmp_path.iterdir()) == []
+
+
 def symlink_or_skip(link, target):
     """Plant a symlink, or skip where the platform will not let a test do so."""
     try:
@@ -865,7 +913,8 @@ def test_a_dangling_symlink_is_an_existing_file(client, mock_api, tmp_path):
     mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"fresh"))
     mock_api.add("GET", CURVE_URL, httpx.Response(200, content=b"t,v\n"))
     curve = tmp_path / "curve.csv"
-    symlink_or_skip(curve, tmp_path / "missing")
+    # A relative target: readlink returns it as given on every platform.
+    symlink_or_skip(curve, "missing")
 
     with pytest.raises(IotaHubError) as excinfo:
         client.download_files("observation", OBS_ID, tmp_path)
@@ -875,7 +924,7 @@ def test_a_dangling_symlink_is_an_existing_file(client, mock_api, tmp_path):
     assert requests_to(mock_api, REPORT_URL) == []
     assert requests_to(mock_api, CURVE_URL) == []
     assert curve.is_symlink()
-    assert os.readlink(curve) == str(tmp_path / "missing")
+    assert os.readlink(curve) == "missing"
     assert not (tmp_path / "report.xlsx").exists()
 
 
@@ -890,26 +939,38 @@ def test_download_files_overwrites_when_told_to(client, mock_api, tmp_path):
     assert (tmp_path / "report.xlsx").read_bytes() == b"fresh"
 
 
-@pytest.mark.parametrize(
-    "filename", ["..", ".", "", "sub/..", "sub/", "sub/.", "a\x00b"]
-)
+REFUSED_NAMES = ["..", ".", "", "sub/..", "sub/", "sub/.", "a\x00b"]
+if os.name != "nt":
+    # A lone surrogate cannot be encoded for a POSIX file system; Windows
+    # file names can hold one.
+    REFUSED_NAMES.append("a\ud800b")
+
+
+@pytest.mark.parametrize("filename", REFUSED_NAMES)
 def test_a_filename_that_names_no_file_is_refused(client, mock_api, tmp_path, filename):
-    mock_api.json(
+    # Sent as ASCII JSON, so a lone surrogate travels as a \u escape, as a
+    # server would send it.
+    body = {
+        "observation_id": OBS_ID,
+        "expires_in": 900,
+        "files": [
+            {
+                "slot": "report",
+                "filename": filename,
+                "size_bytes": 12,
+                "url": f"https://s3.example.test{REPORT_URL}?sig=1",
+                "expires_in": 900,
+            }
+        ],
+    }
+    mock_api.add(
         "GET",
         FILE_LIST,
-        {
-            "observation_id": OBS_ID,
-            "expires_in": 900,
-            "files": [
-                {
-                    "slot": "report",
-                    "filename": filename,
-                    "size_bytes": 12,
-                    "url": f"https://s3.example.test{REPORT_URL}?sig=1",
-                    "expires_in": 900,
-                }
-            ],
-        },
+        httpx.Response(
+            200,
+            content=json.dumps(body).encode("ascii"),
+            headers={"content-type": "application/json"},
+        ),
     )
     mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"fresh"))
 
@@ -1044,8 +1105,9 @@ def test_files_finished_before_a_failure_stay_complete(client, mock_api, tmp_pat
     assert [path.name for path in tmp_path.iterdir()] == ["report.xlsx"]
 
 
+@pytest.mark.parametrize("overwrite", [False, True])
 def test_a_refused_rename_is_not_writable_and_leaves_no_temp_file(
-    client, mock_api, tmp_path, monkeypatch
+    client, mock_api, tmp_path, monkeypatch, overwrite
 ):
     script_file_list(mock_api)
     mock_api.add("GET", REPORT_URL, httpx.Response(200, content=b"whole"))
@@ -1054,10 +1116,15 @@ def test_a_refused_rename_is_not_writable_and_leaves_no_temp_file(
         raise PermissionError(13, "Permission denied")
 
     # os.replace publishes an overwrite; a new file goes through _publish_new.
-    monkeypatch.setattr(os, "replace", refuse)
+    if overwrite:
+        monkeypatch.setattr(os, "replace", refuse)
+    else:
+        monkeypatch.setattr("iota_hub.workflow._publish_new", refuse)
 
     with pytest.raises(IotaHubError) as excinfo:
-        client.download_files("observation", OBS_ID, tmp_path, overwrite=True)
+        client.download_files(
+            "observation", OBS_ID, tmp_path, slot="report", overwrite=overwrite
+        )
 
     assert excinfo.value.code == "not_writable"
     assert excinfo.value.details["path"] == str(tmp_path / "report.xlsx")

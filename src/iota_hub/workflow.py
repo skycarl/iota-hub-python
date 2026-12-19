@@ -853,14 +853,19 @@ def _publish_new(temp: Path, out: Path) -> None:
     except FileExistsError:
         raise
     except OSError:
-        # The file system has no hard links (FAT, some network shares):
-        # create ``out`` exclusively and copy into it.
-        with open(temp, "rb") as source, open(out, "xb") as target:
-            try:
+        # No hard link (FAT, some network shares, ...): create ``out``
+        # exclusively and copy into it. A FileExistsError from this open
+        # propagates and leaves the other writer's file alone.
+        target = open(out, "xb")  # noqa: SIM115 -- closed by the with below
+        try:
+            with target, open(temp, "rb") as source:
                 shutil.copyfileobj(source, target)
-            except OSError:
+        except BaseException:
+            # Covers a failed copy and a failed flush on close alike, so an
+            # incomplete file never keeps the final name.
+            with contextlib.suppress(OSError):
                 os.unlink(out)
-                raise
+            raise
 
 
 def _safe_name(link: PublicFileLink | PublicEventFileLink) -> str:
@@ -868,12 +873,18 @@ def _safe_name(link: PublicFileLink | PublicEventFileLink) -> str:
 
     ``filename`` comes from the server: everything before the last path
     separator is dropped. A name whose final component is empty (it ends in
-    a separator), ``.`` or ``..``, or that contains NUL, is refused before
-    any byte is written.
+    a separator), ``.`` or ``..``, that contains NUL, or that the file system
+    cannot encode, is refused before any request.
     """
     # basename, not Path.name: Path normalizes "sub/" and "sub/." to "sub".
     name = os.path.basename(link.filename)
-    if name in {"", ".", ".."} or "\x00" in link.filename:
+    try:
+        # Not every platform's fsencode rejects NUL, hence the check below.
+        os.fsencode(name)
+        encodable = True
+    except ValueError:  # UnicodeEncodeError, e.g. a lone surrogate on POSIX
+        encodable = False
+    if name in {"", ".", ".."} or "\x00" in link.filename or not encodable:
         raise IotaHubError(
             "download_failed",
             f"The API named a file this client will not write: {link.filename!r}.",

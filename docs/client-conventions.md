@@ -65,9 +65,11 @@ Download from each presigned URL without the API key. Check every destination
 before writing any file:
 
 - A filename is reduced to its final component: the text after the last path
-  separator (`/`, and also `\` on Windows). A filename that ends in a
-  separator, whose final component is `.` or `..`, that is empty or that
-  contains a NUL character raises `download_failed`.
+  separator (`/`, and also `\` and a drive prefix such as `C:` on Windows). A
+  filename that ends in a separator, whose final component is `.` or `..`,
+  that is empty, that contains a NUL character or whose final component
+  cannot be encoded for the file system (such as a lone surrogate on POSIX)
+  raises `download_failed`.
 - An existing file raises `file_exists` unless `overwrite` is enabled
   (`--force` in the CLI). A symlink counts as an existing file, even when its
   target does not exist.
@@ -85,11 +87,14 @@ must preserve any file it would have replaced.
 Without `overwrite`, check again when publishing the completed file, in the
 same operation that gives it its final name: a file or symlink created at the
 destination after the preflight check raises `file_exists`, stays unchanged
-and leaves no temporary file. On POSIX, hard-link the temporary file to the
-final name, which fails if the name exists; where the file system has no hard
-links, create the final file exclusively (`O_CREAT | O_EXCL`), copy the
-temporary file into it and remove the final file if the copy fails. On
-Windows, rename without replacing, which fails if the name exists. With
+and leaves no temporary file. So does anything else that appears there
+meanwhile, including a directory. On POSIX, hard-link the temporary file to
+the final name, which fails if the name exists, then remove the temporary
+file. If creating the link fails for any other reason, create the final file
+exclusively (`O_CREAT | O_EXCL`) and copy the temporary file into it; if the
+copy, including flushing and closing the final file, does not complete,
+remove the final file. On Windows, rename without replacing, which fails if
+the name exists. With
 `overwrite`, replace the destination atomically. Completed downloads remain if
 another download fails; rerunning then requires `overwrite` (`--force`).
 
@@ -600,9 +605,9 @@ specified in § 12.
 | `code` | Raised when |
 | ------ | ----------- |
 | `upload_failed` | S3 rejects a presigned POST. Includes `status` and `details.slot`. |
-| `download_failed` | S3 rejects a presigned GET, such as an expired link returning `403`. Also used before any request if a filename ends in a path separator, its final component is empty, `.` or `..`, it contains NUL, or two filenames collide when compared case-insensitively (§ 1, Downloads). |
+| `download_failed` | S3 rejects a presigned GET, such as an expired link returning `403`. Also used before any request if a filename ends in a path separator, its final component is empty, `.` or `..` or cannot be encoded for the file system, it contains NUL, or two filenames collide when compared case-insensitively (§ 1, Downloads). |
 | `transport_error` | An API request, upload or download fails at the network level. `status` is null. A failed upload or download includes `details.slot` and `details.filename`. |
-| `file_exists` | A download would replace an existing file without `overwrite`: before any request, or when publishing a completed file if one was created at the destination meanwhile. A symlink counts as an existing file, even when its target is missing. |
+| `file_exists` | A download would replace an existing file without `overwrite`: before any request, or when publishing a completed file if anything, including a directory, appeared at the destination meanwhile. A symlink counts as an existing file, even when its target is missing. |
 | `timeout` | The check wait exceeds its timeout (§ 8). |
 | `ambiguous_files` | Multiple files match one slot. Includes `details.slot` and `details.candidates`. |
 | `missing_files` | A folder has no report or cannot be listed, or an explicit path is missing, unreadable or a directory. Check paths before requests in `submit_files`, `replace_file` and `add_attachment`. `details.missing` lists slots, using `attachment` for an invalid `--attach` path. Also raised when a file cannot be opened or read during its upload (§ 7), with `details.slot` and `details.filename`. |
