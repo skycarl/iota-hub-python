@@ -114,13 +114,17 @@ for an unsure result. If you observed from several stations, put the station
 number after your last name, not after the result: `..._Observer_2_POS.xlsx`.
 See the [submission naming convention](https://iota-hub.com/data-submission).
 
-The CLI selects files by the rules above whatever their names. The Hub reports
-a name that differs from the standard as a "File names" finding (check 13).
-The Hub does not rename files uploaded through the API. On a draft created
-through the API, this finding does not block submission: the CLI shows it,
-labelled `does not block submission`, and the draft can still be `ready` and
-submitted. Rename the file and upload it again with
-`iota-hub drafts files add <id> <slot> <path>`, or dismiss the finding.
+The CLI selects files by the rules above whatever their names. A name that is
+only incomplete or has extra text is not a problem: the Hub keeps it on the
+draft and gives the file its standard name after submission.
+
+A "File names" finding (check 13) means a file may be the wrong one: its name,
+or the recording the light curve was made from, points to another asteroid,
+date, observer, station or result. Upload the right file with
+`iota-hub drafts files add <id> <slot> <path>`, or, if it is the right one,
+dismiss the finding with a note. On a draft created through the API, this
+finding does not block submission: the CLI shows it, labelled
+`does not block submission`, and the draft can still be `ready` and submitted.
 
 If more than one file matches, specify which one to use:
 

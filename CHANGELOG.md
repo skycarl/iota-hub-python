@@ -8,6 +8,9 @@
   `key_exchange_sign_in_collect`. Each connection gets its own 90-day key. The
   application needs an id registered with the Hub. The CLI does not expose it.
 - `spec/openapi.json` is re-vendored.
+- The documentation and `iota-hub guide` describe the Hub's current File names
+  check (check 13): it asks only about a file that may belong to another
+  observation, and the Hub gives files their standard names after submission.
 
 ## 1.4.0 - 2026-12-26
 

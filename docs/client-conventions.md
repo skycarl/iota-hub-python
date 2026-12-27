@@ -509,9 +509,11 @@ check's findings in `checks.findings` but leaves them out of
 `409 open_findings`, change `next_actions` or stop `auto_submit_when_clean`, so
 a `ready` or submitted draft can have them. Today the only advisory check is
 observer check 13, "File names" (`file_name_consistency`): a slotted file
-whose name is not the standard one (§ 11). The server never renames a file
-uploaded through the API, and the API has no rename call yet. On a draft
-created in the web app the same check is counted like any other.
+whose name, or the recording the light curve was made from, points to another
+asteroid, date, observer, station or result than the observation's. The fix is
+to upload the right file, or to dismiss the finding with a note if it is the
+right one. On a draft created in the web app the same check is counted like any
+other.
 
 The API marks no individual finding as advisory, so a client derives it:
 
@@ -740,9 +742,16 @@ unsure result is `UNS`, and the station number goes after the surname
 (`…_Dunham_1_POS.xlsx`), not after the result. The selection rules above do
 not depend on these names, and standard names satisfy them: a
 `.pyote_log.txt` log contains `log`, and a station number does not change a
-file's extension. Do not rename files: the server reports a non-standard name
-as observer check 13, File names, which does not block a draft created through
-the API (§ 8b). The server skips the check for a Tangra JSON report.
+file's extension.
+
+Do not rename files. A name that is only incomplete or has extra text raises no
+finding. The server keeps names as uploaded on a draft created through the API
+and gives files their standard names after submission: as the event enters
+review, when it is finalized, or when a reviewer or coordinator does so. That
+adds a file version with a new `filename`; the bytes and `sha256` do not
+change, so do not expect a submitted file to keep its uploaded name. A name
+that points to another observation is observer check 13, File names (§ 8b). The
+server skips that check for a Tangra JSON report.
 
 The server reads a spreadsheet report's `metadata.station` from its file name,
 in either form (`…_<Surname>_2_POS.xlsx` or `…_POS-2.xlsx`), so a station
@@ -1088,11 +1097,10 @@ The JSON `found` values remain unchanged.
 It tests selection of the three files required for a positive observation,
 including the `log` filename rule, without a VizieR or aperture record file.
 The log keeps its older, non-standard name on purpose: the `log` rule matches
-any `.txt` with `log` in its name. The Hub therefore lists one File names
-finding (check 13) for it, with the standard name
-`20180305_9721_Doty_Observer_POS.pyote_log.txt`. On a draft created through the
-API that finding does not count toward `open_findings` (§ 8b); the report and
-light curve names are standard. Development smoke tests upload it with
+any `.txt` with `log` in its name. It differs from the standard
+`20180305_9721_Doty_Observer_POS.pyote_log.txt` only in formatting, so it
+raises no File names finding (check 13); the report and light curve names are
+standard. Development smoke tests upload it with
 `submit --draft` and then delete the draft; a submitted observation cannot be
 deleted. Ship the same fixture in every client repository so tests use the same
 input.

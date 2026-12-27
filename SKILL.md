@@ -77,11 +77,13 @@ and `checks.skipped[]` on the draft. Skipped checks do not block submission.
 Also report `advisory_findings` from the submission result, even when the
 outcome is `submitted` or `ready`. These are findings the Hub lists but does not
 count in `readiness.open_findings`. Today the only one is check 13, "File
-names" (`file_name_consistency`), on a draft created through the API: a file is
-not named `YYYYMMDD_<number>_<Name>_<LastName>[_<N>]_<POS|NEG|UNS>` with its
-suffix. The finding's evidence gives the standard name. Tell the observer and
-let them decide whether to rename the file and upload it again with
-`drafts files add`. Do not rename their files yourself. Decide whether a draft
+names" (`file_name_consistency`), on a draft created through the API: a file's
+name, or the recording the light curve was made from, points to another
+asteroid, date, observer, station or result, so it may be the wrong file. Show
+the observer the finding and ask whether it is the right file. If not, upload
+the right one with `drafts files add`; if it is, dismiss the finding with their
+note. Do not rename their files: the Hub gives files their standard names after
+submission, and an incomplete name raises no finding. Decide whether a draft
 is ready from `readiness.state`, never by counting `findings[]`.
 
 If `owc_commands` is not empty, the Occult Watcher Cloud (OWC) link needs a

@@ -145,12 +145,17 @@ written with an underscore (`1999_RM158`), an unsure result is `UNS`, and a
 station number goes after the last name (`..._Observer_2_POS.xlsx`), not after
 the result.
 
-File selection does not depend on these names. The Hub reports a non-standard
-name as a "File names" finding (check 13) and never renames files uploaded
-through the API. On a draft created through the API, the finding does not
-block submission (`result.advisory_findings`). To fix it, rename the file and
-upload it again with `replace_file`, or dismiss the finding. A Tangra JSON
-report skips the check.
+File selection does not depend on these names. A name that is only incomplete
+or has extra text raises no finding. The Hub keeps names as uploaded on a draft
+and gives files their standard names after submission. That adds a new file
+version with a new `filename`; the contents and `sha256` stay the same.
+
+A "File names" finding (check 13) means a file may be the wrong one: its name,
+or the recording the light curve was made from, points to another asteroid,
+date, observer, station or result. Upload the right file with `replace_file`,
+or, if it is the right one, dismiss the finding with a note. On a draft created
+through the API, the finding does not block submission
+(`result.advisory_findings`). A Tangra JSON report skips the check.
 
 ## Read the result
 
@@ -183,7 +188,7 @@ equivalent is `update_draft` (see below).
 `result.advisory_findings` lists findings the Hub reports but does not count
 toward submission, so a `ready` or `submitted` result can have them. Today the
 only one is check 13, "File names" (`file_name_consistency`), on a draft
-created through the API: a file whose name is not the standard one (see
+created through the API: a file that may belong to another observation (see
 [File names](#file-names)). For any `PublicChecks`,
 `iota_hub.advisory_findings(checks)` returns the same list. Decide readiness
 from `readiness.state` and `checks.open_findings`, never by counting

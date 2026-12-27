@@ -114,13 +114,17 @@ Write a provisional designation with an underscore (`1999_RM158`) and use
 station number after your last name, not after the result:
 `20260926_33777_1999_RM158_Observer_2_POS.xlsx`.
 
-The CLI selects files whatever their names. The Hub reports a name that
-differs from the standard as a "File names" finding (check 13), showing the
-standard name. Files uploaded through the CLI are never renamed by the Hub.
-On a draft created by the CLI, this finding does not block submission: it is
-shown labelled `does not block submission`, and the draft can still be ready
-and submitted. To fix it, rename the file and upload it again with
-`drafts files add`, or dismiss the finding.
+The CLI selects files whatever their names. A name that is only incomplete or
+has extra text is not a problem: the Hub keeps it on the draft and gives the
+file its standard name after submission.
+
+A "File names" finding (check 13) means a file may be the wrong one: its name,
+or the recording the light curve was made from, points to another asteroid,
+date, observer, station or result. Upload the right file with
+`drafts files add`, or, if it is the right one, dismiss the finding with a
+note. On a draft created by the CLI, this finding does not block submission:
+it is shown labelled `does not block submission`, and the draft can still be
+ready and submitted.
 
 Other files in the folder are uploaded as attachments. You can include up to
 25 attachments, each up to 50 MB. Executables and scripts are not allowed.
