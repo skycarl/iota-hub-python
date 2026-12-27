@@ -110,11 +110,17 @@ class PublicCheckRequest(_Public):
 #: server refuses anything else (``matched`` is the server's own).
 OWCChoice = Literal["picked", "pasted", "proceed_unlinked"]
 
+#: What ``PATCH /observations/{id}`` may set the OWC sign-up choice to. Closed,
+#: like :data:`OWCChoice` (``auto`` is the server's own).
+OWCSignupChoice = Literal["picked", "none"]
+
 
 class PublicDraftUpdateRequest(_Public):
     """Body of ``PATCH /observations/{id}`` -- the client-owned fields.
 
-    Sent with ``exclude_unset``: a field not given is left unchanged.
+    Sent with ``exclude_unset``: a field not given is left unchanged, and an
+    explicit ``None`` is sent as ``null``, which clears ``comments``,
+    ``owc_comment`` or ``owc_signup_choice``.
     """
 
     version: int
@@ -123,6 +129,9 @@ class PublicDraftUpdateRequest(_Public):
     confirm_unnumbered_asteroid_id: bool | None = None
     comments: str | None = None
     bypass_required_files: bool | None = None
+    owc_comment: str | None = None
+    owc_signup_choice: OWCSignupChoice | None = None
+    owc_signup_ref: str | None = None
 
 
 class PublicKeyExchangeRequest(_Public):
@@ -292,12 +301,19 @@ class PublicOWCResolution(_Public):
 
 
 class PublicOWC(_Public):
-    """The observation's link to an OWC event, and on a draft the server's match."""
+    """The observation's link to an OWC event, and on a draft the server's match.
+
+    ``signup_ref`` is the OWC sign-up (station) the upload is for, and
+    ``signup_choice`` how it was named: ``picked``, ``auto`` (by the server at
+    submit), ``none`` or ``None`` -- an open set.
+    """
 
     choice: str | None = None
     owc_event_id: str | None = None
     owc_event_url: str | None = None
     resolution: PublicOWCResolution | None = None
+    signup_ref: str | None = None
+    signup_choice: str | None = None
 
 
 # --------------------------------------------------------------------------
@@ -331,6 +347,7 @@ class PublicObservationMetadata(_Public):
     result_type: str | None = None
     station: str | None = None
     comments: str | None = None
+    owc_comment: str | None = None
     confirm_unnumbered_asteroid_id: bool = False
     bypass_required_files: bool = False
 

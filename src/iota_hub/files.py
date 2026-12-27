@@ -73,7 +73,8 @@ BLOCKED_ATTACHMENT_EXTENSIONS = frozenset(
 class MappingError(IotaHubError):
     """A folder the rules cannot map to exactly one observation.
 
-    Codes: ``ambiguous_files`` (two candidates for one slot),
+    Codes: ``ambiguous_files`` (two candidates for one slot, or two
+    attachments with one filename),
     ``missing_files`` (a required slot has none, or a folder or an explicit
     path cannot be read), ``invalid_extension`` (an explicit override has the
     wrong extension), ``not_a_directory``, and the
@@ -243,8 +244,10 @@ def check_attachments(paths: list[Path], *, already_attached: int = 0) -> None:
     """Apply the server's attachment rules to ``paths``, naming every offender.
 
     Blocked extensions first (trailing dots and spaces stripped, as the server
-    does), then the per-file size, then the count. Each error lists all the
-    files it applies to, so one run tells the observer everything to fix.
+    does), then the per-file size, then the count, then repeated filenames:
+    the server keeps only the last attachment of a name, compared
+    case-sensitively. Each error lists all the files it applies to, so one run
+    tells the observer everything to fix.
     """
     blocked = [path for path in paths if _blocked_extension(path.name)]
     if blocked:
@@ -290,6 +293,18 @@ def check_attachments(paths: list[Path], *, already_attached: int = 0) -> None:
                 "count": total,
                 "max_allowed": MAX_ATTACHMENTS,
             },
+        )
+    names = [path.name for path in paths]
+    repeated = [str(path) for path in paths if names.count(path.name) > 1]
+    if repeated:
+        raise MappingError(
+            "ambiguous_files",
+            f"Attachments must have different filenames: {', '.join(repeated)}.",
+            hint=(
+                "The API keeps one attachment per filename. Rename the files, or "
+                "attach only one of each name."
+            ),
+            details={"slot": ATTACHMENT_SLOT, "candidates": repeated},
         )
 
 

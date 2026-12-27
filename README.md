@@ -365,7 +365,8 @@ and `list_events`, and methods that combine steps, such as `submit_folder`,
 `submit_files`, `wait_for_checks`, `replace_file` and `download_files`.
 Responses use Pydantic models that ignore unknown fields.
 
-API requests retry network failures, `429` and `5xx`, respecting `Retry-After`.
+API requests retry network failures, `429` and `5xx`, respecting `Retry-After`,
+and wait for an earlier attempt that is still running (`concurrent_operation`).
 Workflow methods create idempotency keys and declare SHA-256 checksums for
 uploads. When calling individual API operations, supply their `idempotency_key`
 argument where supported. Do not add an outer retry loop.

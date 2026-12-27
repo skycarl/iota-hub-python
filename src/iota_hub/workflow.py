@@ -124,7 +124,13 @@ class WorkflowMixin:
         anything is sent (:func:`iota_hub.files.check_attachments`).
         """
         paths = _paths(files)
-        extras = [Path(path) for path in attachments]
+        # The same file given twice is one attachment, not a filename clash.
+        extras = list(
+            {
+                (path.name, os.path.realpath(path)): path
+                for path in map(Path, attachments)
+            }.values()
+        )
         to_declare = [*paths.items(), *((ATTACHMENT_SLOT, p) for p in extras)]
         for slot, path in to_declare:
             check_readable(slot, path)
@@ -667,7 +673,10 @@ def _commands_for(
 # --------------------------------------------------------------------------
 
 #: The OWC choices under which a draft is linked, or deliberately not.
-SETTLED_OWC_CHOICES = frozenset({"matched", "picked", "pasted", "proceed_unlinked"})
+#: ``report`` is the event the JSON report itself named.
+SETTLED_OWC_CHOICES = frozenset(
+    {"matched", "picked", "pasted", "report", "proceed_unlinked"}
+)
 
 
 def skipped_checks(observation: PublicObservation) -> list[PublicSkippedCheck]:

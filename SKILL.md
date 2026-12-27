@@ -107,6 +107,8 @@ iota-hub drafts dismiss <id> <fingerprint> --undo
 iota-hub drafts owc <id> --pick <owc_event_id>
 iota-hub drafts confirm-asteroid <id>
 iota-hub drafts comment <id> "text"
+iota-hub drafts owc-comment <id> "public text"
+iota-hub drafts owc-signup <id> --pick <ref>
 iota-hub drafts check <id>
 iota-hub drafts submit <id>
 ```
@@ -115,7 +117,12 @@ iota-hub drafts submit <id>
 the draft's checks. `files rm` clears the named file or removes an attachment.
 Attachment IDs are listed by `drafts show`. `confirm-asteroid` records that
 an asteroid ID without a number is intentional. `comment` sets the comment
-for the reviewer. Relative file paths are relative to the current directory.
+for the reviewer. `owc-comment` sets a remark of at most 44 characters shown
+publicly on OWC, so use only the observer's own words. `owc-signup` names which
+of the observer's OWC sign-ups the draft is for (`--none` for none of them);
+the API does not list the refs, so ask the observer. `--clear` on any of these
+three removes the value. Put `--` before a comment that starts with a dash:
+`drafts comment <id> -- "-5C and windy"`. Relative file paths are relative to the current directory.
 
 Destructive commands (`drafts files rm`, `drafts delete`) need `--yes` when
 stdin is not a terminal, or they fail with `confirmation_required`. Ask the

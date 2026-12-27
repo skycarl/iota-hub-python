@@ -346,7 +346,8 @@ Apply retries to these API failures:
 | Network failure: DNS, connection, read or TLS | Yes |
 | `429` | Yes |
 | `5xx` | Yes |
-| Other `4xx` | No |
+| `409 concurrent_operation`, on a retry sent with an `Idempotency-Key` | Yes |
+| Other `4xx`, including `409 concurrent_operation` on the first attempt | No |
 
 - Make at most `1 + max_retries` attempts. The default `max_retries` is `4`.
 - Wait `0.5 × 2^attempt` seconds between attempts, capped at 20 seconds, with
@@ -459,8 +460,9 @@ to match an event after reading the report and returns `owc.resolution`.
 The result may be `ambiguous`, `mismatch`, `not_found` or `error`.
 
 `owc_unresolved` is true when the observation is a draft, a resolution is
-present and `owc.choice` is not `matched`, `picked`, `pasted` or
-`proceed_unlinked`. In that case, show the candidates and `owc_commands`:
+present and `owc.choice` is not `matched`, `picked`, `pasted`, `report` (the
+event named in the JSON report) or `proceed_unlinked`. In that case, show the
+candidates and `owc_commands`:
 
 - One `iota-hub drafts owc <id> --pick <owc_event_id>` per candidate.
 - `iota-hub drafts owc <id> --link <owc-url-or-id>`.
@@ -477,6 +479,20 @@ These commands call `update_draft` (`PATCH /observations/{id}`):
 | `drafts owc --none` | `owc_link_choice: "proceed_unlinked"` |
 | `drafts confirm-asteroid` | `confirm_unnumbered_asteroid_id: true` |
 | `drafts comment` | `comments` |
+| `drafts owc-comment` | `owc_comment` |
+| `drafts owc-signup --pick` | `owc_signup_choice: "picked"` and `owc_signup_ref` |
+| `drafts owc-signup --none` | `owc_signup_choice: "none"` |
+| `drafts comment --clear` | `comments: null` |
+| `drafts owc-comment --clear` | `owc_comment: null` |
+| `drafts owc-signup --clear` | `owc_signup_choice: null` |
+
+Each command needs exactly one choice (a text or a flag); anything else is a
+usage error (exit 2) before any request.
+
+`update_draft` sends only the fields the caller gives. The API clears
+`comments`, `owc_comment` and `owc_signup_choice` on an explicit `null`, so a client must let the caller ask for that separately from
+leaving the field out; here it is `clear=["owc_comment"]`. Refuse, before
+sending, to clear any other field or one that is also being set.
 
 Read the observation first, then send its `version` with the fields needed for
 the chosen action. Report `409 stale_version` without retrying; the caller must
@@ -529,7 +545,9 @@ and submit accept this header. Reusing a key returns the first call's response.
 Records expire after 24 hours.
 
 An in-progress call with the same key returns `409 concurrent_operation`.
-Wait for it to finish and read the result. Do not retry with a new key.
+Wait for it to finish and read the result. Do not retry with a new key. When
+a retry gets this answer, the attempt whose response was lost is still running:
+keep retrying with the same key, within the limits in § 6.
 
 - Generate a UUID4 for each logical call and reuse it across transport retries.
 - Use a new key for a new logical call, such as submitting after a correction.
@@ -609,7 +627,7 @@ specified in § 12.
 | `transport_error` | An API request, upload or download fails at the network level. `status` is null. A failed upload or download includes `details.slot` and `details.filename`. |
 | `file_exists` | A download would replace an existing file without `overwrite`: before any request, or when publishing a completed file if anything, including a directory, appeared at the destination meanwhile. A symlink counts as an existing file, even when its target is missing. |
 | `timeout` | The check wait exceeds its timeout (§ 8). |
-| `ambiguous_files` | Multiple files match one slot. Includes `details.slot` and `details.candidates`. |
+| `ambiguous_files` | Multiple files match one slot, or attachments share a filename (§ 11a). Includes `details.slot` and `details.candidates`. |
 | `missing_files` | A folder has no report or cannot be listed, or an explicit path is missing, unreadable or a directory. Check paths before requests in `submit_files`, `replace_file` and `add_attachment`. `details.missing` lists slots, using `attachment` for an invalid `--attach` path. Also raised when a file cannot be opened or read during its upload (§ 7), with `details.slot` and `details.filename`. |
 | `invalid_extension` | An explicit file has the wrong extension for its slot. |
 | `not_a_directory` | The submission folder is not a directory, or a file blocks the download destination directory. |
@@ -737,8 +755,15 @@ no draft and report all affected files.
 | Blocked extension (trailing dots and spaces stripped, case-insensitive) | `.exe .bat .cmd .sh .ps1 .js .py .php .pl .rb .jar .msi .dll .so` | `blocked_attachment` | `files`, `blocked_extensions` |
 | Per-file size | 50 MB (`52428800` bytes) | `attachment_too_large` | `files`, `max_size_bytes` |
 | Per-observation count | 25 | `too_many_attachments` | `files`, `count`, `max_allowed` |
+| Repeated filename within one submission (case-sensitive) | - | `ambiguous_files` | `slot` (`attachment`), `candidates` (paths) |
 
-Each error suggests `--no-attachments`. The server also enforces these limits.
+The API replaces an attachment that has the same filename, so without the last
+rule all but one of the files would be lost silently. The same file given twice is
+one attachment, not a clash. The rule does not apply to
+`add_attachment`, where replacing an existing attachment is allowed.
+
+The first three errors suggest `--no-attachments`, and the server also enforces
+those limits.
 If its rules differ from the client's constants, report the server's `422
 validation_error` response (exit `2`).
 
@@ -998,7 +1023,7 @@ requires a major version bump.
 |---|---|
 | `submit` | `{observation_id, outcome, submitted, uploads: {slot: filename}, attachments: [filename], ignored: [filename], symlinks: [filename], next_commands: [...], skipped_checks: [{check_number, code, name, status, reason}], owc_commands: [...], advisory_findings: [PublicFinding], web_url, observation: {...}}`. Attachment IDs are in `observation.attachments[]`. Capture `skipped_checks`, `owc_commands` and `advisory_findings` before submission (§ 8a, § 8b). |
 | `submit --dry-run` | `{target, directory, uploads: [{slot, filename, path, size}], attachments: [{filename, path, size}], ignored: [filename], symlinks: [filename]}`. No requests or key required. Attachment validation still applies. |
-| `drafts show`, `drafts check`, `drafts files add`, `drafts files rm`, `drafts owc`, `drafts confirm-asteroid`, `drafts comment`, `drafts submit`, `observations show` | `PublicObservation` |
+| `drafts show`, `drafts check`, `drafts files add`, `drafts files rm`, `drafts owc`, `drafts confirm-asteroid`, `drafts comment`, `drafts owc-comment`, `drafts owc-signup`, `drafts submit`, `observations show` | `PublicObservation` |
 | `drafts dismiss` | `PublicChecks` returned by the dismissal |
 | `observations check` | `PublicCheckResponse`: `{found, observation: {observation_id, status, amendment_count, web_url} \| null, event: {event_id, status} \| null}` |
 | `events show` | `PublicEvent` |

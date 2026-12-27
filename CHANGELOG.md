@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.0 - 2026-12-26
+
+- `Client.update_draft` sets `owc_comment`, the remark shown beside your
+  report on Occult Watcher Cloud, and `owc_signup_choice` with
+  `owc_signup_ref`, the OWC sign-up an upload is for. `clear=[...]` clears
+  `comments`, `owc_comment` or `owc_signup_choice`.
+- New commands `drafts owc-comment` and `drafts owc-signup` set the same from
+  the CLI. `--clear` on them and on `drafts comment` removes the value.
+- `drafts show` and `observations show` print the OWC comment and sign-up.
+- `metadata.owc_comment`, `owc.signup_choice` and `owc.signup_ref` appear in
+  `--json` output and as library model fields.
+- `spec/openapi.json` is re-vendored.
+- A draft linked to the OWC event its JSON report names no longer gets a false
+  "no OWC link" warning.
+- Attachments that share a filename are refused with `ambiguous_files` before
+  anything is sent. The API keeps one attachment per filename, so all but one
+  were lost while the submission reported success.
+- When the answer to a create, finalize or submit is lost and the server is
+  still working on it, the retry waits for that result, up to the usual retry
+  limit, instead of failing at once with `concurrent_operation`.
+
 ## 1.3.1 - 2026-12-19
 
 - `files download` without `--force` no longer replaces a file created at the

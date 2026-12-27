@@ -10,7 +10,7 @@ layer's job (design D15), and that layer is built on this one.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator
 from pathlib import Path
 from time import sleep as _default_sleep
 from typing import Any, TypeVar
@@ -49,6 +49,9 @@ from .models import (
 from .workflow import WorkflowMixin
 
 _Model = TypeVar("_Model", bound=BaseModel)
+
+#: The draft fields the API clears on an explicit ``null``.
+_CLEARABLE_DRAFT_FIELDS = frozenset({"comments", "owc_comment", "owc_signup_choice"})
 
 
 class Client(WorkflowMixin):
@@ -260,11 +263,18 @@ class Client(WorkflowMixin):
         confirm_unnumbered_asteroid_id: bool | None = None,
         comments: str | None = None,
         bypass_required_files: bool | None = None,
+        owc_comment: str | None = None,
+        owc_signup_choice: str | None = None,
+        owc_signup_ref: str | None = None,
+        clear: Collection[str] = (),
     ) -> PublicObservation:
         """``public_update_draft`` -- set the client-owned fields of a draft.
 
         Only the arguments given (not ``None``) are sent; the rest are left as
-        they are on the server.
+        they are on the server. To clear ``comments``, ``owc_comment`` or
+        ``owc_signup_choice``, name it in ``clear`` (a list, not a string):
+        it is sent as ``null``. Any other name, or one also given a value,
+        is a ``ValueError``.
         """
         fields = {
             "owc_link_choice": owc_link_choice,
@@ -272,11 +282,18 @@ class Client(WorkflowMixin):
             "confirm_unnumbered_asteroid_id": confirm_unnumbered_asteroid_id,
             "comments": comments,
             "bypass_required_files": bypass_required_files,
+            "owc_comment": owc_comment,
+            "owc_signup_choice": owc_signup_choice,
+            "owc_signup_ref": owc_signup_ref,
         }
-        request = PublicDraftUpdateRequest(
-            version=version,
-            **{name: value for name, value in fields.items() if value is not None},
-        )
+        given = {name: value for name, value in fields.items() if value is not None}
+        for name in set(clear):
+            if name not in _CLEARABLE_DRAFT_FIELDS:
+                raise ValueError(f"cannot clear {name!r}")
+            if name in given:
+                raise ValueError(f"{name} is both set and cleared")
+            given[name] = None
+        request = PublicDraftUpdateRequest(version=version, **given)
         response = self.http.request(
             "PATCH",
             f"/observations/{_seg(observation_id)}",

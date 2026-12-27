@@ -191,10 +191,16 @@ Other draft commands:
 | Command | Action |
 | ------- | ------ |
 | `iota-hub drafts confirm-asteroid <id>` | Confirm that the asteroid designation was entered correctly when no number was given. |
-| `iota-hub drafts comment <id> "text"` | Set a comment for the reviewer. |
+| `iota-hub drafts comment <id> "text"` | Set a comment for the reviewer. `--clear` removes it. |
+| `iota-hub drafts owc-comment <id> "text"` | Set the remark shown publicly beside your report on OWC (at most 44 characters). `--clear` removes it. |
+| `iota-hub drafts owc-signup <id> --pick <ref>` | If you signed up several stations on OWC, name the one this draft is for, using its `ref` in OWC's station list. `--none` means none of them; `--clear` removes the choice. |
 | `iota-hub drafts check <id>` | Run checks and wait for the results. |
 | `iota-hub drafts submit <id>` | Submit a ready draft. |
 | `iota-hub drafts delete <id> --yes` | Delete an unsubmitted draft. |
+
+If a comment starts with a dash, put `--` before it:
+
+    iota-hub drafts owc-comment <id> -- "-5C and windy"
 
 `drafts submit <id>` also succeeds if that observation is already submitted.
 
@@ -323,7 +329,7 @@ Common examples:
 
 | Code | What to do |
 | ---- | ---------- |
-| `ambiguous_files` | Specify which file to use with the relevant file option. |
+| `ambiguous_files` | Specify which file to use with the relevant file option. For attachments with the same filename, rename one. |
 | `missing_files` | Add the report to the folder or correct the file path. |
 | `invalid_extension` | Use a supported file type. |
 | `not_a_directory` | Pass the path to a folder. |

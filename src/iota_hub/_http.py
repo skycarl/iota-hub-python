@@ -97,9 +97,11 @@ class Transport:
         calls that run before there is a Hub key. ``headers`` are added as given.
 
         Retries ``429``, ``5xx`` and transport failures with exponential backoff,
-        honouring ``Retry-After`` when the response carries one. Any other
-        ``4xx`` is raised immediately — retrying a rejected request only wastes
-        the caller's rate-limit budget.
+        honouring ``Retry-After`` when the response carries one. So is ``409
+        concurrent_operation`` on a retry with an ``idempotency_key``: the
+        attempt whose answer was lost is still running, and the same key reads
+        its result once it is done. Any other ``4xx`` is raised immediately —
+        retrying a rejected request only wastes the caller's rate-limit budget.
         """
         url = f"{self.api_root}{path}"
         sent = {"User-Agent": self.user_agent, "Accept": "application/json"}
@@ -129,8 +131,15 @@ class Transport:
 
             if response.status_code < 400:
                 return response
-            if not _retryable(response.status_code) or attempt >= self.max_retries:
-                raise IotaHubError.from_response(response)
+            error = IotaHubError.from_response(response)
+            still_running = (
+                error.code == "concurrent_operation"
+                and idempotency_key is not None
+                and attempt > 0
+            )
+            retryable = _retryable(response.status_code) or still_running
+            if not retryable or attempt >= self.max_retries:
+                raise error
 
             retry_after = parse_retry_after(response.headers.get("Retry-After"))
             self.sleep(retry_after if retry_after is not None else _backoff(attempt))
