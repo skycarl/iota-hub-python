@@ -735,7 +735,7 @@ class PublicEventFileList(_Public):
 
 
 class PublicKeyExchangeAccount(_Public):
-    """The Hub account an exchanged key belongs to."""
+    """The Hub account the issued key belongs to."""
 
     email: str
     display_name: str | None = None

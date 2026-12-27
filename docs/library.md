@@ -437,7 +437,9 @@ The key expires after 90 days. Exchange again when a call raises
 ### Connect without an OccultWatcher key
 
 An application that does not hold the user's OccultWatcher key starts a
-connection instead. The user approves it in a browser:
+connection instead. `client` is the id the Hub registered for the application;
+any other raises `unknown_client`. Show the user the code: they sign in at the
+URL and approve only if the page shows the same one.
 
 ```python
 with Client() as client:
@@ -445,10 +447,14 @@ with Client() as client:
     print("Approve the code", started.user_code, "at", started.verification_url)
 ```
 
-Then collect the key with `key_exchange_sign_in_collect`, as above, within 2
-minutes of the approval. Each connection gets its own key, so the application
-can be connected on several computers. The key also expires after 90 days;
-connect again then.
+Then collect the key with `key_exchange_sign_in_collect` in the same loop as
+above, within 2 minutes of the approval. `sign_in_expired` means the connection
+is no longer valid: start a new one.
+
+Each connection gets its own key, so the application can be connected on
+several computers. An account keeps up to 10 connections per application; one
+more removes the oldest. The key expires after 90 days. Connect again when a
+call raises `expired_api_key` or `unknown_api_key`.
 
 ## Related documentation
 

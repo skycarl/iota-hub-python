@@ -501,7 +501,9 @@ class Client(WorkflowMixin):
         """``public_key_exchange_connect_start`` — connect without an OW key.
 
         For an application that does not hold the user's OccultWatcher key.
-        Collect with :meth:`key_exchange_sign_in_collect`, within 2 minutes of
+        ``client`` is the id the Hub registered for it; any other is ``422
+        unknown_client``. Show ``user_code``, open ``verification_url``, then
+        collect with :meth:`key_exchange_sign_in_collect`, within 2 minutes of
         the approval.
         """
         response = self.http.request(
@@ -517,8 +519,9 @@ class Client(WorkflowMixin):
     ) -> PublicKeyExchangeResult:
         """``public_key_exchange_sign_in_collect`` — collect the key, once.
 
-        ``409 sign_in_pending`` until the user approves in the browser. Sends
-        neither a Hub key nor an OccultWatcher key.
+        For a sign-in or a connection. ``409 sign_in_pending`` until the user
+        approves in the browser; ``410 sign_in_expired`` means start again.
+        Sends neither a Hub key nor an OccultWatcher key.
         """
         response = self.http.request(
             "POST",

@@ -332,6 +332,9 @@ connect and collect calls send neither key. Never print or log the
 OccultWatcher key, the `collect_code` or the returned `api_key`, including in a
 model's string form. These calls follow the normal retry rules (§ 6).
 
+After a connect start, the application must show `user_code`: the user approves
+only if the browser page shows the same code.
+
 Strip whitespace from both ends of a key before using it; a key read from a
 file or a CI secret often ends in a newline. Raise `invalid_config` before
 sending a request if the key then contains a space, a control character or a
