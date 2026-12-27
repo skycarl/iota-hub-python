@@ -446,6 +446,23 @@ ATTACH_INIT = f"/public/v1/observations/{OBS_ID}/attachments/upload/init"
 ATTACH_FINALIZE = f"/public/v1/observations/{OBS_ID}/attachments/upload/finalize"
 
 
+def test_submit_files_refuses_two_attachments_with_one_filename(
+    client, mock_api, tmp_path
+):
+    paths = [tmp_path / "a" / "plot.png", tmp_path / "b" / "plot.png"]
+    for path in paths:
+        path.parent.mkdir()
+        path.write_bytes(b"png")
+    report = tmp_path / "report.xlsx"
+    report.write_bytes(b"xlsx")
+
+    with pytest.raises(IotaHubError) as excinfo:
+        client.submit_files({"report": report}, attachments=paths)
+
+    assert excinfo.value.code == "ambiguous_files"
+    assert mock_api.requests == []
+
+
 def test_an_expired_attachment_target_is_replaced_and_the_old_one_dropped(
     client, mock_api, tmp_path
 ):

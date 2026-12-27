@@ -456,6 +456,35 @@ def test_too_many_attachments_names_them_and_the_limit(tmp_path):
     assert len(error.details["files"]) == MAX_ATTACHMENTS + 1
 
 
+def test_attachments_with_one_filename_are_refused_by_path(tmp_path):
+    folder = copy_observation(tmp_path / "obs")
+    (folder / "plot.png").write_bytes(b"one")
+    other = tmp_path / "other" / "plot.png"
+    other.parent.mkdir()
+    other.write_bytes(b"two")
+
+    with pytest.raises(MappingError) as excinfo:
+        map_folder(folder, attach=[other])
+
+    error = excinfo.value
+    assert error.code == "ambiguous_files"
+    assert error.details == {
+        "slot": "attachment",
+        "candidates": [str(folder / "plot.png"), str(other)],
+    }
+
+
+def test_attachment_filenames_are_compared_case_sensitively():
+    """As the server compares them. No files needed: only names are at issue."""
+    from iota_hub import files
+
+    class Sized(type(Path())):
+        def stat(self, **kwargs):
+            return Path(__file__).stat()
+
+    files.check_attachments([Sized("a/plot.png"), Sized("b/Plot.png")])
+
+
 def test_exactly_the_maximum_is_accepted(tmp_path):
     from iota_hub.files import MAX_ATTACHMENTS
 

@@ -624,7 +624,7 @@ specified in § 12.
 | `transport_error` | An API request, upload or download fails at the network level. `status` is null. A failed upload or download includes `details.slot` and `details.filename`. |
 | `file_exists` | A download would replace an existing file without `overwrite`: before any request, or when publishing a completed file if anything, including a directory, appeared at the destination meanwhile. A symlink counts as an existing file, even when its target is missing. |
 | `timeout` | The check wait exceeds its timeout (§ 8). |
-| `ambiguous_files` | Multiple files match one slot. Includes `details.slot` and `details.candidates`. |
+| `ambiguous_files` | Multiple files match one slot, or attachments share a filename (§ 11a). Includes `details.slot` and `details.candidates`. |
 | `missing_files` | A folder has no report or cannot be listed, or an explicit path is missing, unreadable or a directory. Check paths before requests in `submit_files`, `replace_file` and `add_attachment`. `details.missing` lists slots, using `attachment` for an invalid `--attach` path. Also raised when a file cannot be opened or read during its upload (§ 7), with `details.slot` and `details.filename`. |
 | `invalid_extension` | An explicit file has the wrong extension for its slot. |
 | `not_a_directory` | The submission folder is not a directory, or a file blocks the download destination directory. |
@@ -752,8 +752,14 @@ no draft and report all affected files.
 | Blocked extension (trailing dots and spaces stripped, case-insensitive) | `.exe .bat .cmd .sh .ps1 .js .py .php .pl .rb .jar .msi .dll .so` | `blocked_attachment` | `files`, `blocked_extensions` |
 | Per-file size | 50 MB (`52428800` bytes) | `attachment_too_large` | `files`, `max_size_bytes` |
 | Per-observation count | 25 | `too_many_attachments` | `files`, `count`, `max_allowed` |
+| Repeated filename within one submission (case-sensitive) | - | `ambiguous_files` | `slot` (`attachment`), `candidates` (paths) |
 
-Each error suggests `--no-attachments`. The server also enforces these limits.
+The API replaces an attachment that has the same filename, so without the last
+rule all but one of the files would be lost silently. It does not apply to
+`add_attachment`, where replacing an existing attachment is allowed.
+
+The first three errors suggest `--no-attachments`, and the server also enforces
+those limits.
 If its rules differ from the client's constants, report the server's `422
 validation_error` response (exit `2`).
 

@@ -14,6 +14,9 @@
 - `spec/openapi.json` is re-vendored.
 - A draft linked to the OWC event its JSON report names no longer gets a false
   "no OWC link" warning.
+- Attachments that share a filename are refused with `ambiguous_files` before
+  anything is sent. The API keeps one attachment per filename, so all but one
+  were lost while the submission reported success.
 
 ## 1.3.1 - 2026-12-19
 

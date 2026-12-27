@@ -325,7 +325,7 @@ Common examples:
 
 | Code | What to do |
 | ---- | ---------- |
-| `ambiguous_files` | Specify which file to use with the relevant file option. |
+| `ambiguous_files` | Specify which file to use with the relevant file option. For attachments with the same filename, rename one. |
 | `missing_files` | Add the report to the folder or correct the file path. |
 | `invalid_extension` | Use a supported file type. |
 | `not_a_directory` | Pass the path to a folder. |
