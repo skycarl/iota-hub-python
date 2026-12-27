@@ -478,6 +478,13 @@ These commands call `update_draft` (`PATCH /observations/{id}`):
 | `drafts confirm-asteroid` | `confirm_unnumbered_asteroid_id: true` |
 | `drafts comment` | `comments` |
 
+`update_draft` also sets `owc_comment`, `owc_signup_choice` and
+`owc_signup_ref`, which have no CLI command yet. It sends only the fields the
+caller gives. The API clears `owc_comment` and `owc_signup_choice` on an
+explicit `null`, so a client must let the caller ask for that separately from
+leaving the field out; here it is `clear=["owc_comment"]`. Refuse, before
+sending, to clear any other field or one that is also being set.
+
 Read the observation first, then send its `version` with the fields needed for
 the chosen action. Report `409 stale_version` without retrying; the caller must
 read the changed draft before deciding how to proceed.

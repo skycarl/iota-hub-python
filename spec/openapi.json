@@ -527,6 +527,19 @@
             "description": "Confirm that a non-numeric asteroid id is deliberate",
             "title": "Confirm Unnumbered Asteroid Id"
           },
+          "owc_comment": {
+            "anyOf": [
+              {
+                "maxLength": 44,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional remark shown publicly beside the observer's report on Occult Watcher Cloud when the Hub writes the result there (at most 44 characters; OWC appends '. Edited by IOTA Hub'). Null clears it.",
+            "title": "Owc Comment"
+          },
           "owc_event": {
             "anyOf": [
               {
@@ -556,6 +569,35 @@
             ],
             "description": "'picked' \u2014 link one of `owc.resolution.candidates` (give its id in `owc_event`); 'pasted' \u2014 link any OWC event by id or URL (validated against OWC and against the report); 'proceed_unlinked' \u2014 submit without an OWC link.",
             "title": "Owc Link Choice"
+          },
+          "owc_signup_choice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "picked",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which of the observer's OWC sign-ups (stations on the linked OWC event) this upload is for: 'picked' names one in `owc_signup_ref`; 'none' means it is not for any of them. Null clears the choice. Optional: without one the server names a sign-up at submit when it is unambiguous, and submit is never refused for a sign-up reason (an unusable pick is dropped).",
+            "title": "Owc Signup Choice"
+          },
+          "owc_signup_ref": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The chosen sign-up's OWC `ref` (from OWC's station list for the event). Required with `owc_signup_choice: 'picked'`; refused otherwise.",
+            "title": "Owc Signup Ref"
           },
           "version": {
             "description": "The version you last read. Returns 409 stale_version if the draft has changed since then.",
@@ -1364,6 +1406,30 @@
               }
             ],
             "description": "Drafts only: the server's auto-match outcome. Null until the first check run after the report is finalized has resolved it."
+          },
+          "signup_choice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How `signup_ref` was named: 'picked' (by the client), 'auto' (by the server at submit), 'none' (the observer said this upload is not for one of their sign-ups), or null (nothing named yet).",
+            "title": "Signup Choice"
+          },
+          "signup_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The OWC sign-up (station) this upload is for: that station's `ref` on the linked event's OWC station list. Null when none is named. Set it on a draft with `owc_signup_choice: 'picked'`; otherwise the server names one at submit when it is unambiguous (the report's station number matches one of your sign-ups, or you have only one).",
+            "title": "Signup Ref"
           }
         },
         "title": "PublicOWC",
@@ -1899,6 +1965,18 @@
             ],
             "description": "Read from the report",
             "title": "Observer Name"
+          },
+          "owc_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The observer's remark shown publicly beside their report on Occult Watcher Cloud when the Hub writes the result there. At most 44 characters.",
+            "title": "Owc Comment"
           },
           "result_type": {
             "anyOf": [
@@ -5465,7 +5543,7 @@
         ]
       },
       "patch": {
-        "description": "Update a draft's OWC link, asteroid confirmation, comments or required-file exemption. Fields omitted from the request stay unchanged. Changes start a new check run. Include the latest `version`; an outdated version returns `409 stale_version`.\n\nThe Hub tries to match an Occult Watcher Cloud (OWC) event after reading the report; a JSON report's `optionalData.prediction.owcEventId` is used as the link instead (`owc.choice` `report`), checked against OWC and dropped for the Hub's own match if OWC has no such event or it disagrees with the report. Every upload of a report that names an event sets it again, replacing a choice made here. Read `owc.resolution` for the result. To select an event yourself, set `owc_link_choice`:\n\n- `picked`: set `owc_event` to an ID from `owc.resolution.candidates`.\n- `pasted`: set `owc_event` to an OWC ID or URL. The Hub verifies it against OWC and the report.\n- `proceed_unlinked`: continue without an OWC link.\n\nReport fields cannot be edited here (`422 report_derived_fields`, with `details.fields`). OWC errors include `422 owc_not_a_candidate`, `422 owc_link_unparseable`, `422 owc_link_not_found`, `422 owc_link_mismatch` (with `details.violations`) and `503 owc_unavailable`.",
+        "description": "Update a draft's OWC link, asteroid confirmation, comments or required-file exemption. Fields omitted from the request stay unchanged. Changes start a new check run. Include the latest `version`; an outdated version returns `409 stale_version`.\n\nThe Hub tries to match an Occult Watcher Cloud (OWC) event after reading the report; a JSON report's `optionalData.prediction.owcEventId` is used as the link instead (`owc.choice` `report`), checked against OWC and dropped for the Hub's own match if OWC has no such event or it disagrees with the report. Every upload of a report that names an event sets it again, replacing a choice made here. Read `owc.resolution` for the result. To select an event yourself, set `owc_link_choice`:\n\n- `picked`: set `owc_event` to an ID from `owc.resolution.candidates`.\n- `pasted`: set `owc_event` to an OWC ID or URL. The Hub verifies it against OWC and the report.\n- `proceed_unlinked`: continue without an OWC link.\n\nIf the observer signed up on OWC for several stations, set `owc_signup_choice` `picked` with that station's `ref` in `owc_signup_ref` (or `none` when the upload is for none of them). Without a choice the server names the sign-up at submit when it is unambiguous (the report's station number matches one sign-up, or there is only one); read it back in `owc.signup_ref`. Submit is never refused for a sign-up reason. `owc_comment` (at most 44 characters) is shown beside the observer's report on OWC when the Hub writes it.\n\nReport fields cannot be edited here (`422 report_derived_fields`, with `details.fields`). OWC errors include `422 owc_not_a_candidate`, `422 owc_link_unparseable`, `422 owc_link_not_found`, `422 owc_link_mismatch` (with `details.violations`) and `503 owc_unavailable`.",
         "operationId": "public_update_draft",
         "parameters": [
           {

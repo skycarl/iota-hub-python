@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `Client.update_draft` sets `owc_comment`, the remark shown beside your
+  report on Occult Watcher Cloud, and `owc_signup_choice` with
+  `owc_signup_ref`, the OWC sign-up an upload is for. `clear=["owc_comment"]`
+  or `clear=["owc_signup_choice"]` clears one.
+- `metadata.owc_comment`, `owc.signup_choice` and `owc.signup_ref` appear in
+  `--json` output and as library model fields.
+- `spec/openapi.json` is re-vendored.
+
 ## 1.3.1 - 2026-12-19
 
 - `files download` without `--force` no longer replaces a file created at the

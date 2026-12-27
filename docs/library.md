@@ -257,6 +257,21 @@ client.update_draft(
 )
 ```
 
+`owc_comment` (at most 44 characters) is a remark shown publicly beside your
+report on OWC. If you signed up on OWC for several stations, set
+`owc_signup_choice="picked"` with that station's OWC `ref` in `owc_signup_ref`,
+or `owc_signup_choice="none"` if the upload is for none of them. Without a
+choice, the server names the sign-up at submission when it is unambiguous.
+Read them back in `metadata.owc_comment`, `owc.signup_choice` and
+`owc.signup_ref`.
+
+An argument left as `None` is not changed. To clear `owc_comment` or
+`owc_signup_choice`, name it in `clear`:
+
+```python
+client.update_draft(obs_id, version=observation.version, clear=["owc_comment"])
+```
+
 The API raises `ConflictError` (`stale_version`) if that version is out of
 date: read the observation again before retrying.
 
