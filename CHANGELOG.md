@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 - 2026-12-26
 
 - `Client.update_draft` sets `owc_comment`, the remark shown beside your
   report on Occult Watcher Cloud, and `owc_signup_choice` with
