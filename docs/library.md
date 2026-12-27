@@ -145,12 +145,17 @@ written with an underscore (`1999_RM158`), an unsure result is `UNS`, and a
 station number goes after the last name (`..._Observer_2_POS.xlsx`), not after
 the result.
 
-File selection does not depend on these names. The Hub reports a non-standard
-name as a "File names" finding (check 13) and never renames files uploaded
-through the API. On a draft created through the API, the finding does not
-block submission (`result.advisory_findings`). To fix it, rename the file and
-upload it again with `replace_file`, or dismiss the finding. A Tangra JSON
-report skips the check.
+File selection does not depend on these names. A name that is only incomplete
+or has extra text raises no finding. The Hub keeps names as uploaded on a draft
+and gives files their standard names after submission. That adds a new file
+version with a new `filename`; the contents and `sha256` stay the same.
+
+A "File names" finding (check 13) means a file may be the wrong one: its name,
+or the recording the light curve was made from, points to another asteroid,
+date, observer, station or result. Upload the right file with `replace_file`,
+or, if it is the right one, dismiss the finding with a note. On a draft created
+through the API, the finding does not block submission
+(`result.advisory_findings`). A Tangra JSON report skips the check.
 
 ## Read the result
 
@@ -183,7 +188,7 @@ equivalent is `update_draft` (see below).
 `result.advisory_findings` lists findings the Hub reports but does not count
 toward submission, so a `ready` or `submitted` result can have them. Today the
 only one is check 13, "File names" (`file_name_consistency`), on a draft
-created through the API: a file whose name is not the standard one (see
+created through the API: a file that may belong to another observation (see
 [File names](#file-names)). For any `PublicChecks`,
 `iota_hub.advisory_findings(checks)` returns the same list. Decide readiness
 from `readiness.state` and `checks.open_findings`, never by counting
@@ -433,6 +438,28 @@ with Client() as client:
 
 The key expires after 90 days. Exchange again when a call raises
 `expired_api_key` or `unknown_api_key`.
+
+### Connect without an OccultWatcher key
+
+An application that does not hold the user's OccultWatcher key starts a
+connection instead. `client` is the id the Hub registered for the application;
+any other raises `unknown_client`. Show the user the code: they sign in at the
+URL and approve only if the page shows the same one.
+
+```python
+with Client() as client:
+    started = client.key_exchange_connect_start(client="gopyote")
+    print("Approve the code", started.user_code, "at", started.verification_url)
+```
+
+Then collect the key with `key_exchange_sign_in_collect` in the same loop as
+above, within 2 minutes of the approval. `sign_in_expired` means the connection
+is no longer valid: start a new one.
+
+Each connection gets its own key, so the application can be connected on
+several computers. An account keeps up to 10 connections per application; one
+more removes the oldest. The key expires after 90 days. Connect again when a
+call raises `expired_api_key` or `unknown_api_key`.
 
 ## Related documentation
 

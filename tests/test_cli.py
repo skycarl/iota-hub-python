@@ -655,10 +655,10 @@ def file_name_finding(**overrides):
         name="File names",
         severity="warning",
         message=(
-            "20180305_9721_Doty_Observer_POS_pyote_log.txt differs from the "
-            "standard name only in formatting."
+            "The light curve's name points to another observation: it says "
+            "asteroid 777, not 9721."
         ),
-        how_to_fix="Rename it to the standard name the finding shows.",
+        how_to_fix="Upload the right file, or dismiss with a note.",
         doc_url="https://iota-hub.com/developers/checks#check-13",
         fingerprint="13a13a13a13a13a1",
     )

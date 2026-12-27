@@ -1304,7 +1304,7 @@ def file_name_finding(fingerprint="f13f13f13f13f13f", **overrides):
         "code": "file_name_consistency",
         "name": "File names",
         "severity": "warning",
-        "message": "obs_log.txt has no date, asteroid number or result.",
+        "message": "20180305_777_Example_Observer_POS.csv names another asteroid.",
         "fingerprint": fingerprint,
     }
     body.update(overrides)

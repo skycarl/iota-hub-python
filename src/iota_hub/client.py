@@ -26,6 +26,8 @@ from .models import (
     PublicCheckResponse,
     PublicChecks,
     PublicCollectRequest,
+    PublicConnectRequest,
+    PublicConnectStarted,
     PublicDeclaredFile,
     PublicDismissRequest,
     PublicDraftCreated,
@@ -462,7 +464,7 @@ class Client(WorkflowMixin):
     # ---------------------------------------------------------- key exchange
     #
     # These calls send no Hub key: they are how an application without one
-    # gets one. The OccultWatcher key goes in ``OW-ApiKey``; the Hub key comes
+    # gets one. An OccultWatcher key goes in ``OW-ApiKey``; the Hub key comes
     # back in the result, which leaves it and ``collect_code`` out of ``repr``.
 
     def key_exchange(
@@ -495,13 +497,31 @@ class Client(WorkflowMixin):
         )
         return _parse(PublicSignInStarted, response)
 
+    def key_exchange_connect_start(self, *, client: str) -> PublicConnectStarted:
+        """``public_key_exchange_connect_start`` — connect without an OW key.
+
+        For an application that does not hold the user's OccultWatcher key.
+        ``client`` is the id the Hub registered for it; any other is ``422
+        unknown_client``. Show ``user_code``, open ``verification_url``, then
+        collect with :meth:`key_exchange_sign_in_collect`, within 2 minutes of
+        the approval.
+        """
+        response = self.http.request(
+            "POST",
+            "/key-exchange/connect",
+            json=_body(PublicConnectRequest(client=client)),
+            authenticate=False,
+        )
+        return _parse(PublicConnectStarted, response)
+
     def key_exchange_sign_in_collect(
         self, request_id: str, *, collect_code: str
     ) -> PublicKeyExchangeResult:
         """``public_key_exchange_sign_in_collect`` — collect the key, once.
 
-        ``409 sign_in_pending`` until the user approves in the browser. Sends
-        neither a Hub key nor an OccultWatcher key.
+        For a sign-in or a connection. ``409 sign_in_pending`` until the user
+        approves in the browser; ``410 sign_in_expired`` means start again.
+        Sends neither a Hub key nor an OccultWatcher key.
         """
         response = self.http.request(
             "POST",
