@@ -257,6 +257,21 @@ client.update_draft(
 )
 ```
 
+`owc_comment` sets a remark of at most 44 characters that is shown publicly
+beside your report on Occult Watcher Cloud. If you have several sign-ups
+(stations) on the linked event, say which one the observation is for with
+`owc_signup_choice="picked"` and that station's `ref` in `owc_signup_ref`, or
+`owc_signup_choice="none"` if it is for none of them. Read them back in
+`observation.metadata.owc_comment`, `observation.owc.signup_choice` and
+`observation.owc.signup_ref`.
+
+An argument left out, or passed as `None`, leaves that field unchanged. To
+empty `comments`, `owc_comment` or `owc_signup_choice`, name it in `clear`:
+
+```python
+client.update_draft(obs_id, version=observation.version, clear=["owc_comment"])
+```
+
 The API raises `ConflictError` (`stale_version`) if that version is out of
 date: read the observation again before retrying.
 

@@ -535,6 +535,58 @@ def test_update_draft_sends_only_the_fields_given(client, mock_api):
     }
 
 
+def test_update_draft_sends_the_owc_comment_and_signup(client, mock_api):
+    mock_api.json("PATCH", "/public/v1/observations/obs_1", OBSERVATION)
+
+    client.update_draft(
+        "obs_1",
+        version=7,
+        owc_comment="Thin cloud",
+        owc_signup_choice="picked",
+        owc_signup_ref="station-2",
+    )
+
+    assert json.loads(mock_api.last_request.content) == {
+        "version": 7,
+        "owc_comment": "Thin cloud",
+        "owc_signup_choice": "picked",
+        "owc_signup_ref": "station-2",
+    }
+
+
+def test_update_draft_clears_a_field_with_null(client, mock_api):
+    mock_api.json("PATCH", "/public/v1/observations/obs_1", OBSERVATION)
+
+    client.update_draft(
+        "obs_1",
+        version=7,
+        comments="Clouds after R.",
+        clear=["owc_comment", "owc_signup_choice"],
+    )
+
+    assert json.loads(mock_api.last_request.content) == {
+        "version": 7,
+        "comments": "Clouds after R.",
+        "owc_comment": None,
+        "owc_signup_choice": None,
+    }
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"clear": ["owc_link_choice"]},
+        {"clear": "comments"},
+        {"clear": ["comments"], "comments": "Clouds after R."},
+    ],
+)
+def test_update_draft_refuses_a_clear_it_cannot_honour(client, mock_api, arguments):
+    with pytest.raises(ValueError, match="cannot"):
+        client.update_draft("obs_1", version=7, **arguments)
+
+    assert mock_api.requests == []
+
+
 def test_the_owc_and_skipped_fields_parse(client, mock_api):
     path = "/public/v1/observations/obs_1"
     mock_api.json(
@@ -561,6 +613,8 @@ def test_the_owc_and_skipped_fields_parse(client, mock_api):
                 "owc_event_id": "2018-9721-1-2-T1",
                 "owc_event_url": "https://cloud.occultwatcher.net/event/2018-9721-1-2-T1",
                 "resolution": {"status": "matched", "candidates": []},
+                "signup_choice": "auto",
+                "signup_ref": "station-2",
             },
         },
     )
@@ -570,6 +624,8 @@ def test_the_owc_and_skipped_fields_parse(client, mock_api):
     assert observation.checks.skipped[0].check_number == 12
     assert observation.owc.choice == "matched"
     assert observation.owc.resolution.status == "matched"
+    assert observation.owc.signup_choice == "auto"
+    assert observation.owc.signup_ref == "station-2"
 
 
 # -- a successful response that is not what the schema says --------------------

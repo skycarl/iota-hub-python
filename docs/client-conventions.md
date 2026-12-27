@@ -482,6 +482,14 @@ Read the observation first, then send its `version` with the fields needed for
 the chosen action. Report `409 stale_version` without retrying; the caller must
 read the changed draft before deciding how to proceed.
 
+`update_draft` also accepts `owc_comment` and the pair `owc_signup_choice` and
+`owc_signup_ref`. No command sets these yet. A field the caller does not give
+is left out of the request and stays unchanged. A JSON `null` clears
+`comments`, `owc_comment` or `owc_signup_choice` (and `owc_signup_ref` with
+it), so a client must offer a way to send `null` that is distinct from not
+giving the field. In Python this is `clear=[...]`; naming any other field, or
+one that is also being set, raises `ValueError` before a request is sent.
+
 ## 8b. Advisory findings
 
 On a draft created through `/public/v1`, the server lists an **advisory**
