@@ -667,7 +667,10 @@ def _commands_for(
 # --------------------------------------------------------------------------
 
 #: The OWC choices under which a draft is linked, or deliberately not.
-SETTLED_OWC_CHOICES = frozenset({"matched", "picked", "pasted", "proceed_unlinked"})
+#: ``report`` is the event the JSON report itself named.
+SETTLED_OWC_CHOICES = frozenset(
+    {"matched", "picked", "pasted", "report", "proceed_unlinked"}
+)
 
 
 def skipped_checks(observation: PublicObservation) -> list[PublicSkippedCheck]:

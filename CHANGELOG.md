@@ -9,6 +9,8 @@
 - `metadata.owc_comment`, `owc.signup_choice` and `owc.signup_ref` appear in
   `--json` output and as library model fields.
 - `spec/openapi.json` is re-vendored.
+- A draft linked to the OWC event its JSON report names no longer gets a false
+  "no OWC link" warning.
 
 ## 1.3.1 - 2026-12-19
 

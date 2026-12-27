@@ -1995,12 +1995,13 @@ def test_submit_json_carries_the_skipped_checks_and_owc_commands(
     assert "WARNING: 1 check did not run" in result.stderr
 
 
+@pytest.mark.parametrize("choice", ["picked", "report"])
 def test_a_settled_owc_link_is_not_warned_about(
-    runner: CliRunner, mock_api: MockAPI
+    runner: CliRunner, mock_api: MockAPI, choice
 ) -> None:
     script_submit(
         mock_api,
-        observation(readiness=ready(), checks=checks(), owc=ambiguous_owc("picked")),
+        observation(readiness=ready(), checks=checks(), owc=ambiguous_owc(choice)),
     )
 
     result = run(runner, "submit", "--draft", str(OBSERVATION_DIR))

@@ -459,8 +459,9 @@ to match an event after reading the report and returns `owc.resolution`.
 The result may be `ambiguous`, `mismatch`, `not_found` or `error`.
 
 `owc_unresolved` is true when the observation is a draft, a resolution is
-present and `owc.choice` is not `matched`, `picked`, `pasted` or
-`proceed_unlinked`. In that case, show the candidates and `owc_commands`:
+present and `owc.choice` is not `matched`, `picked`, `pasted`, `report` (the
+event named in the JSON report) or `proceed_unlinked`. In that case, show the
+candidates and `owc_commands`:
 
 - One `iota-hub drafts owc <id> --pick <owc_event_id>` per candidate.
 - `iota-hub drafts owc <id> --link <owc-url-or-id>`.
