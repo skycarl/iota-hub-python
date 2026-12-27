@@ -346,7 +346,8 @@ Apply retries to these API failures:
 | Network failure: DNS, connection, read or TLS | Yes |
 | `429` | Yes |
 | `5xx` | Yes |
-| Other `4xx` | No |
+| `409 concurrent_operation`, on a retry sent with an `Idempotency-Key` | Yes |
+| Other `4xx`, including `409 concurrent_operation` on the first attempt | No |
 
 - Make at most `1 + max_retries` attempts. The default `max_retries` is `4`.
 - Wait `0.5 × 2^attempt` seconds between attempts, capped at 20 seconds, with
@@ -544,7 +545,9 @@ and submit accept this header. Reusing a key returns the first call's response.
 Records expire after 24 hours.
 
 An in-progress call with the same key returns `409 concurrent_operation`.
-Wait for it to finish and read the result. Do not retry with a new key.
+Wait for it to finish and read the result. Do not retry with a new key. When
+a retry gets this answer, the attempt whose response was lost is still running:
+keep retrying with the same key, within the limits in § 6.
 
 - Generate a UUID4 for each logical call and reuse it across transport retries.
 - Use a new key for a new logical call, such as submitting after a correction.

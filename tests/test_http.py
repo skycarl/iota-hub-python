@@ -152,7 +152,7 @@ def test_a_transport_failure_is_retried_then_raises_transport_error(mock_api, sl
     assert raised.value.details == {}
 
 
-def test_409_is_never_retried(mock_api, sleeps):
+def test_another_409_is_never_retried(mock_api, sleeps):
     mock_api.json(
         "POST",
         "/public/v1/observations/obs_1/submit",
@@ -164,6 +164,66 @@ def test_409_is_never_retried(mock_api, sleeps):
 
     assert len(mock_api.requests) == 1
     assert sleeps == []
+
+
+CONCURRENT = {"code": "concurrent_operation", "message": "in progress"}
+
+
+def test_a_retry_waits_for_the_first_call_with_its_key(mock_api, sleeps):
+    """The first answer was lost, but the server is still working on it."""
+    mock_api.add(
+        "POST",
+        "/public/v1/observations/drafts",
+        httpx.ReadTimeout("timed out"),
+        httpx.Response(409, json=CONCURRENT),
+        httpx.Response(409, json=CONCURRENT),
+        httpx.Response(201, json={"observation": None}),
+    )
+    response = transport(mock_api, sleeps).request(
+        "POST", "/observations/drafts", idempotency_key="key-1"
+    )
+
+    assert response.status_code == 201
+    assert sleeps == [0.5, 1.0, 2.0]
+    assert {r.headers["Idempotency-Key"] for r in mock_api.requests} == {"key-1"}
+
+
+def test_waiting_for_the_first_call_ends_with_the_retries(mock_api, sleeps):
+    mock_api.add(
+        "POST",
+        "/public/v1/observations/drafts",
+        httpx.ReadTimeout("timed out"),
+        httpx.Response(409, json=CONCURRENT),
+    )
+    with pytest.raises(ConflictError) as raised:
+        transport(mock_api, sleeps, max_retries=2).request(
+            "POST", "/observations/drafts", idempotency_key="key-1"
+        )
+
+    assert raised.value.code == "concurrent_operation"
+    assert len(mock_api.requests) == 3
+
+
+@pytest.mark.parametrize(
+    ("key", "script"),
+    [
+        ("key-1", []),  # a first attempt: someone else holds the key
+        (None, [httpx.ReadTimeout("timed out")]),  # no key: nothing to wait for
+    ],
+)
+def test_concurrent_operation_is_otherwise_not_retried(mock_api, sleeps, key, script):
+    mock_api.add(
+        "POST",
+        "/public/v1/observations/drafts",
+        *script,
+        httpx.Response(409, json=CONCURRENT),
+    )
+    with pytest.raises(ConflictError):
+        transport(mock_api, sleeps).request(
+            "POST", "/observations/drafts", idempotency_key=key
+        )
+
+    assert len(mock_api.requests) == len(script) + 1
 
 
 def test_max_retries_then_raises_rate_limit_error_with_retry_after(mock_api, sleeps):

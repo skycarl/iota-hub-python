@@ -17,6 +17,9 @@
 - Attachments that share a filename are refused with `ambiguous_files` before
   anything is sent. The API keeps one attachment per filename, so all but one
   were lost while the submission reported success.
+- When the answer to a create, finalize or submit is lost and the server is
+  still working on it, the retry waits for that result, up to the usual retry
+  limit, instead of failing at once with `concurrent_operation`.
 
 ## 1.3.1 - 2026-12-19
 
