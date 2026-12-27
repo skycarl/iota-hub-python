@@ -124,7 +124,13 @@ class WorkflowMixin:
         anything is sent (:func:`iota_hub.files.check_attachments`).
         """
         paths = _paths(files)
-        extras = [Path(path) for path in attachments]
+        # The same file given twice is one attachment, not a filename clash.
+        extras = list(
+            {
+                (path.name, os.path.realpath(path)): path
+                for path in map(Path, attachments)
+            }.values()
+        )
         to_declare = [*paths.items(), *((ATTACHMENT_SLOT, p) for p in extras)]
         for slot, path in to_declare:
             check_readable(slot, path)

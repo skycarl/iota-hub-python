@@ -758,7 +758,8 @@ no draft and report all affected files.
 | Repeated filename within one submission (case-sensitive) | - | `ambiguous_files` | `slot` (`attachment`), `candidates` (paths) |
 
 The API replaces an attachment that has the same filename, so without the last
-rule all but one of the files would be lost silently. It does not apply to
+rule all but one of the files would be lost silently. The same file given twice is
+one attachment, not a clash. The rule does not apply to
 `add_attachment`, where replacing an existing attachment is allowed.
 
 The first three errors suggest `--no-attachments`, and the server also enforces

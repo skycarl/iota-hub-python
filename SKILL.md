@@ -121,7 +121,8 @@ for the reviewer. `owc-comment` sets a remark of at most 44 characters shown
 publicly on OWC, so use only the observer's own words. `owc-signup` names which
 of the observer's OWC sign-ups the draft is for (`--none` for none of them);
 the API does not list the refs, so ask the observer. `--clear` on any of these
-three removes the value. Relative file paths are relative to the current directory.
+three removes the value. Put `--` before a comment that starts with a dash:
+`drafts comment <id> -- "-5C and windy"`. Relative file paths are relative to the current directory.
 
 Destructive commands (`drafts files rm`, `drafts delete`) need `--yes` when
 stdin is not a terminal, or they fail with `confirmation_required`. Ask the

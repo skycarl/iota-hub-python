@@ -2078,6 +2078,7 @@ def test_drafts_comment(runner: CliRunner, mock_api: MockAPI) -> None:
     [
         (["comment", "--clear"], {"comments": None}),
         (["owc-comment", "Clouds after R."], {"owc_comment": "Clouds after R."}),
+        (["owc-comment", "--", "-5C, windy"], {"owc_comment": "-5C, windy"}),
         (["owc-comment", "--clear"], {"owc_comment": None}),
         (
             ["owc-signup", "--pick", "8841"],

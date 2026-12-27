@@ -287,7 +287,7 @@ class Client(WorkflowMixin):
             "owc_signup_ref": owc_signup_ref,
         }
         given = {name: value for name, value in fields.items() if value is not None}
-        for name in clear:
+        for name in set(clear):
             if name not in _CLEARABLE_DRAFT_FIELDS:
                 raise ValueError(f"cannot clear {name!r}")
             if name in given:

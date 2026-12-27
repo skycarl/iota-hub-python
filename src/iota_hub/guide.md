@@ -198,6 +198,10 @@ Other draft commands:
 | `iota-hub drafts submit <id>` | Submit a ready draft. |
 | `iota-hub drafts delete <id> --yes` | Delete an unsubmitted draft. |
 
+If a comment starts with a dash, put `--` before it:
+
+    iota-hub drafts owc-comment <id> -- "-5C and windy"
+
 `drafts submit <id>` also succeeds if that observation is already submitted.
 
 ## Check for an existing observation

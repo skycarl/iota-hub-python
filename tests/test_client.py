@@ -558,7 +558,9 @@ def test_update_draft_clears_a_field_with_null(client, mock_api):
     mock_api.json("PATCH", "/public/v1/observations/obs_1", OBSERVATION)
 
     client.update_draft(
-        "obs_1", version=7, clear=["comments", "owc_comment", "owc_signup_choice"]
+        "obs_1",
+        version=7,
+        clear=["comments", "comments", "owc_comment", "owc_signup_choice"],
     )
 
     assert json.loads(mock_api.last_request.content) == {
