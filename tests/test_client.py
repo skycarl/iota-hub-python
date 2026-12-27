@@ -477,6 +477,34 @@ def test_key_exchange_sign_in_start(client, mock_api):
     assert started.interval == 5
 
 
+def test_key_exchange_connect_start_sends_no_key(client, mock_api):
+    mock_api.json(
+        "POST",
+        "/public/v1/key-exchange/connect",
+        {
+            "request_id": "req_1",
+            "collect_code": "code_1",
+            "verification_url": "https://iota-hub.example.test/connect?r=req_1",
+            "expires_at": "2026-11-24T00:15:00Z",
+            "expires_in": 900,
+            "interval": 5,
+            "client": "gopyote",
+            "user_code": "BCDF-GHJK",
+        },
+        status=201,
+    )
+
+    started = client.key_exchange_connect_start(client="gopyote")
+
+    request = sent(mock_api)
+    assert "X-API-Key" not in request.headers
+    assert "OW-ApiKey" not in request.headers
+    assert body_of(request) == {"client": "gopyote"}
+    assert isinstance(started, models.PublicConnectStarted)
+    assert started.user_code == "BCDF-GHJK"
+    assert "code_1" not in repr(started)
+
+
 def test_key_exchange_sign_in_collect_sends_no_key(client, mock_api):
     mock_api.json("POST", "/public/v1/key-exchange/sign-in/req_1/collect", KEY_RESULT)
 
@@ -497,7 +525,7 @@ def test_every_operation_id_has_a_method():
         for path in document["paths"].values()
         for operation in path.values()
     ]
-    assert len(operations) == 24
+    assert len(operations) == 25
     for operation_id in operations:
         assert operation_id.startswith("public_")
         name = operation_id[len("public_") :]

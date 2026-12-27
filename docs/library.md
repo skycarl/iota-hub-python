@@ -434,6 +434,22 @@ with Client() as client:
 The key expires after 90 days. Exchange again when a call raises
 `expired_api_key` or `unknown_api_key`.
 
+### Connect without an OccultWatcher key
+
+An application that does not hold the user's OccultWatcher key starts a
+connection instead. The user approves it in a browser:
+
+```python
+with Client() as client:
+    started = client.key_exchange_connect_start(client="gopyote")
+    print("Approve the code", started.user_code, "at", started.verification_url)
+```
+
+Then collect the key with `key_exchange_sign_in_collect`, as above, within 2
+minutes of the approval. Each connection gets its own key, so the application
+can be connected on several computers. The key also expires after 90 days;
+connect again then.
+
 ## Related documentation
 
 - [Data submission requirements](https://iota-hub.com/data-submission)

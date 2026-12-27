@@ -143,6 +143,12 @@ class PublicKeyExchangeRequest(_Public):
     client: str | None = None
 
 
+class PublicConnectRequest(_Public):
+    """Body of ``POST /key-exchange/connect``."""
+
+    client: str
+
+
 class PublicCollectRequest(_Public):
     """Body of ``POST /key-exchange/sign-in/{request_id}/collect``."""
 
@@ -736,7 +742,7 @@ class PublicKeyExchangeAccount(_Public):
 
 
 class PublicKeyExchangeResult(_Public):
-    """A Hub API key issued for an OccultWatcher identity.
+    """A Hub API key issued by the exchange, a sign-in or a connection.
 
     ``api_key`` is shown only in this response and is left out of ``repr``.
     """
@@ -763,3 +769,13 @@ class PublicSignInStarted(_Public):
     expires_in: int
     interval: int
     client: str
+
+
+class PublicConnectStarted(PublicSignInStarted):
+    """A browser connection, started without an OccultWatcher key.
+
+    Show ``user_code`` to the user: the page at ``verification_url`` shows it
+    too, and they approve only if the two match. Collect as for a sign-in.
+    """
+
+    user_code: str

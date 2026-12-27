@@ -26,6 +26,8 @@ from .models import (
     PublicCheckResponse,
     PublicChecks,
     PublicCollectRequest,
+    PublicConnectRequest,
+    PublicConnectStarted,
     PublicDeclaredFile,
     PublicDismissRequest,
     PublicDraftCreated,
@@ -462,7 +464,7 @@ class Client(WorkflowMixin):
     # ---------------------------------------------------------- key exchange
     #
     # These calls send no Hub key: they are how an application without one
-    # gets one. The OccultWatcher key goes in ``OW-ApiKey``; the Hub key comes
+    # gets one. An OccultWatcher key goes in ``OW-ApiKey``; the Hub key comes
     # back in the result, which leaves it and ``collect_code`` out of ``repr``.
 
     def key_exchange(
@@ -494,6 +496,21 @@ class Client(WorkflowMixin):
             authenticate=False,
         )
         return _parse(PublicSignInStarted, response)
+
+    def key_exchange_connect_start(self, *, client: str) -> PublicConnectStarted:
+        """``public_key_exchange_connect_start`` — connect without an OW key.
+
+        For an application that does not hold the user's OccultWatcher key.
+        Collect with :meth:`key_exchange_sign_in_collect`, within 2 minutes of
+        the approval.
+        """
+        response = self.http.request(
+            "POST",
+            "/key-exchange/connect",
+            json=_body(PublicConnectRequest(client=client)),
+            authenticate=False,
+        )
+        return _parse(PublicConnectStarted, response)
 
     def key_exchange_sign_in_collect(
         self, request_id: str, *, collect_code: str
