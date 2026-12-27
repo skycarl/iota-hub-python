@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.0 - Unreleased
+## 1.5.0 - 2026-12-27
 
 - `Client.key_exchange_connect_start` lets an application that does not hold
   the user's OccultWatcher key get a Hub API key: it shows a code, the user
