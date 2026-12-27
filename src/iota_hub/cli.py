@@ -675,6 +675,10 @@ def _render_owc(observation: PublicObservation) -> None:
     owc = observation.owc
     if owc is None:
         return
+    if owc.signup_ref:
+        _field("OWC sign-up", f"{owc.signup_choice}: {owc.signup_ref}")
+    elif owc.signup_choice:
+        _field("OWC sign-up", owc.signup_choice)
     if owc.owc_event_id:
         _field("OWC", f"{owc.choice}: {owc.owc_event_url or owc.owc_event_id}")
     elif owc.choice == "proceed_unlinked":
@@ -730,6 +734,8 @@ def _render_observation(observation: PublicObservation) -> None:
     _render_identity(observation.metadata)
     if observation.metadata.comments:
         _field("Comment", observation.metadata.comments)
+    if observation.metadata.owc_comment:
+        _field("OWC comment", observation.metadata.owc_comment)
     _field("Updated", observation.updated_at)
     _render_readiness(observation)
     _render_owc(observation)
@@ -1589,19 +1595,107 @@ def drafts_confirm_asteroid(observation_id: IdArgument) -> None:
 @handle_errors
 def drafts_comment(
     observation_id: IdArgument,
-    text: Annotated[str, typer.Argument(metavar="TEXT")],
+    text: Annotated[str | None, typer.Argument(metavar="TEXT")] = None,
+    clear: Annotated[
+        bool, typer.Option("--clear", help="Remove the comment instead.")
+    ] = False,
 ) -> None:
-    """Set the free-text comment a reviewer reads on a draft.
+    """Set or clear the free-text comment a reviewer reads on a draft.
 
     \b
     Example:
       iota-hub drafts comment 3c9a7e52-8f14-4b6d-a0e2-5d71c8b4f936 "Clouds after R."
     """
+    _need_text_or_clear(text, clear)
     settings = _settings()
     with _make_client(settings) as client:
         current = client.get_observation(observation_id)
         observation = client.update_draft(
-            observation_id, version=current.version, comments=text
+            observation_id,
+            version=current.version,
+            comments=text,
+            clear=["comments"] if clear else [],
+        )
+    _emit_observation(observation)
+
+
+@drafts_app.command("owc-comment")
+@handle_errors
+def drafts_owc_comment(
+    observation_id: IdArgument,
+    text: Annotated[str | None, typer.Argument(metavar="TEXT")] = None,
+    clear: Annotated[
+        bool, typer.Option("--clear", help="Remove the comment instead.")
+    ] = False,
+) -> None:
+    """Set or clear the remark shown publicly beside the report on OWC.
+
+    At most 44 characters. For a comment to the reviewer, use `drafts comment`.
+
+    \b
+    Example:
+      iota-hub drafts owc-comment 3c9a7e52-8f14-4b6d-a0e2-5d71c8b4f936 "Clouds after R."
+    """
+    _need_text_or_clear(text, clear)
+    settings = _settings()
+    with _make_client(settings) as client:
+        current = client.get_observation(observation_id)
+        observation = client.update_draft(
+            observation_id,
+            version=current.version,
+            owc_comment=text,
+            clear=["owc_comment"] if clear else [],
+        )
+    _emit_observation(observation)
+
+
+def _need_text_or_clear(text: str | None, clear: bool) -> None:
+    if (text is not None) == clear:
+        raise typer.BadParameter("give either TEXT or --clear.", param_hint="TEXT")
+
+
+@drafts_app.command("owc-signup")
+@handle_errors
+def drafts_owc_signup(
+    observation_id: IdArgument,
+    pick: Annotated[
+        str | None,
+        typer.Option(
+            "--pick",
+            metavar="REF",
+            help="The sign-up's ref in OWC's station list for the event.",
+        ),
+    ] = None,
+    none: Annotated[
+        bool, typer.Option("--none", help="The draft is for none of your sign-ups.")
+    ] = False,
+    clear: Annotated[
+        bool, typer.Option("--clear", help="Remove the choice; the Hub may choose.")
+    ] = False,
+) -> None:
+    """Say which of your OWC sign-ups (stations) a draft is for.
+
+    Optional: without a choice the Hub names the sign-up at submission when
+    only one fits. Exactly one of --pick, --none, --clear.
+
+    \b
+    Example:
+      iota-hub drafts owc-signup 3c9a7e52-8f14-4b6d-a0e2-5d71c8b4f936 --pick 8841
+    """
+    if [bool(pick), none, clear].count(True) != 1:
+        raise typer.BadParameter(
+            "give exactly one of --pick, --none or --clear.", param_hint="--pick"
+        )
+    choice = "picked" if pick else "none" if none else None
+    settings = _settings()
+    with _make_client(settings) as client:
+        current = client.get_observation(observation_id)
+        observation = client.update_draft(
+            observation_id,
+            version=current.version,
+            owc_signup_choice=choice,
+            owc_signup_ref=pick or None,
+            clear=["owc_signup_choice"] if clear else [],
         )
     _emit_observation(observation)
 

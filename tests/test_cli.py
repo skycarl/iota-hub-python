@@ -2073,6 +2073,77 @@ def test_drafts_comment(runner: CliRunner, mock_api: MockAPI) -> None:
     }
 
 
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        (["comment", "--clear"], {"comments": None}),
+        (["owc-comment", "Clouds after R."], {"owc_comment": "Clouds after R."}),
+        (["owc-comment", "--clear"], {"owc_comment": None}),
+        (
+            ["owc-signup", "--pick", "8841"],
+            {"owc_signup_choice": "picked", "owc_signup_ref": "8841"},
+        ),
+        (["owc-signup", "--none"], {"owc_signup_choice": "none"}),
+        (["owc-signup", "--clear"], {"owc_signup_choice": None}),
+    ],
+)
+def test_drafts_comments_and_signup_patch_only_their_field(
+    runner: CliRunner, mock_api: MockAPI, arguments, expected
+) -> None:
+    mock_api.json("GET", GET, observation())
+    mock_api.json("PATCH", GET, observation(version=5))
+    command, *rest = arguments
+
+    result = run(runner, "drafts", command, OBS_ID, *rest)
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(mock_api.last_request.content) == {"version": 4, **expected}
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        ["comment"],
+        ["comment", "text", "--clear"],
+        ["owc-comment"],
+        ["owc-comment", "text", "--clear"],
+        ["owc-signup"],
+        ["owc-signup", "--pick", "8841", "--none"],
+        ["owc-signup", "--none", "--clear"],
+    ],
+)
+def test_drafts_comments_and_signup_need_exactly_one_choice(
+    runner: CliRunner, mock_api: MockAPI, arguments
+) -> None:
+    command, *rest = arguments
+
+    result = run(runner, "drafts", command, OBS_ID, *rest)
+
+    assert result.exit_code == 2
+    assert mock_api.requests == []
+
+
+@pytest.mark.parametrize(
+    ("signup", "line"),
+    [
+        ({"signup_choice": "auto", "signup_ref": "8841"}, "OWC sign-up:  auto: 8841"),
+        ({"signup_choice": "none", "signup_ref": None}, "OWC sign-up:  none"),
+    ],
+)
+def test_show_renders_the_owc_comment_and_signup(
+    runner: CliRunner, mock_api: MockAPI, signup, line
+) -> None:
+    body = observation(owc={**ambiguous_owc("picked"), **signup})
+    body["metadata"] = {**body["metadata"], "owc_comment": "Clouds after R."}
+    mock_api.json("GET", GET, body)
+
+    result = run(runner, "drafts", "show", OBS_ID)
+
+    assert result.exit_code == 0, result.output
+    assert line in result.stdout
+    assert "OWC comment:  Clouds after R." in result.stdout
+
+
 def test_a_rejected_pasted_link_is_the_apis_code(
     runner: CliRunner, mock_api: MockAPI
 ) -> None:

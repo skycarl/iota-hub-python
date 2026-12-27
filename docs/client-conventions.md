@@ -478,11 +478,18 @@ These commands call `update_draft` (`PATCH /observations/{id}`):
 | `drafts owc --none` | `owc_link_choice: "proceed_unlinked"` |
 | `drafts confirm-asteroid` | `confirm_unnumbered_asteroid_id: true` |
 | `drafts comment` | `comments` |
+| `drafts owc-comment` | `owc_comment` |
+| `drafts owc-signup --pick` | `owc_signup_choice: "picked"` and `owc_signup_ref` |
+| `drafts owc-signup --none` | `owc_signup_choice: "none"` |
+| `drafts comment --clear` | `comments: null` |
+| `drafts owc-comment --clear` | `owc_comment: null` |
+| `drafts owc-signup --clear` | `owc_signup_choice: null` |
 
-`update_draft` also sets `owc_comment`, `owc_signup_choice` and
-`owc_signup_ref`, which have no CLI command yet. It sends only the fields the
-caller gives. The API clears `owc_comment` and `owc_signup_choice` on an
-explicit `null`, so a client must let the caller ask for that separately from
+Each command needs exactly one choice (a text or a flag); anything else is a
+usage error (exit 2) before any request.
+
+`update_draft` sends only the fields the caller gives. The API clears
+`comments`, `owc_comment` and `owc_signup_choice` on an explicit `null`, so a client must let the caller ask for that separately from
 leaving the field out; here it is `clear=["owc_comment"]`. Refuse, before
 sending, to clear any other field or one that is also being set.
 
@@ -1006,7 +1013,7 @@ requires a major version bump.
 |---|---|
 | `submit` | `{observation_id, outcome, submitted, uploads: {slot: filename}, attachments: [filename], ignored: [filename], symlinks: [filename], next_commands: [...], skipped_checks: [{check_number, code, name, status, reason}], owc_commands: [...], advisory_findings: [PublicFinding], web_url, observation: {...}}`. Attachment IDs are in `observation.attachments[]`. Capture `skipped_checks`, `owc_commands` and `advisory_findings` before submission (§ 8a, § 8b). |
 | `submit --dry-run` | `{target, directory, uploads: [{slot, filename, path, size}], attachments: [{filename, path, size}], ignored: [filename], symlinks: [filename]}`. No requests or key required. Attachment validation still applies. |
-| `drafts show`, `drafts check`, `drafts files add`, `drafts files rm`, `drafts owc`, `drafts confirm-asteroid`, `drafts comment`, `drafts submit`, `observations show` | `PublicObservation` |
+| `drafts show`, `drafts check`, `drafts files add`, `drafts files rm`, `drafts owc`, `drafts confirm-asteroid`, `drafts comment`, `drafts owc-comment`, `drafts owc-signup`, `drafts submit`, `observations show` | `PublicObservation` |
 | `drafts dismiss` | `PublicChecks` returned by the dismissal |
 | `observations check` | `PublicCheckResponse`: `{found, observation: {observation_id, status, amendment_count, web_url} \| null, event: {event_id, status} \| null}` |
 | `events show` | `PublicEvent` |

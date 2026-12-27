@@ -4,8 +4,11 @@
 
 - `Client.update_draft` sets `owc_comment`, the remark shown beside your
   report on Occult Watcher Cloud, and `owc_signup_choice` with
-  `owc_signup_ref`, the OWC sign-up an upload is for. `clear=["owc_comment"]`
-  or `clear=["owc_signup_choice"]` clears one.
+  `owc_signup_ref`, the OWC sign-up an upload is for. `clear=[...]` clears
+  `comments`, `owc_comment` or `owc_signup_choice`.
+- New commands `drafts owc-comment` and `drafts owc-signup` set the same from
+  the CLI. `--clear` on them and on `drafts comment` removes the value.
+- `drafts show` and `observations show` print the OWC comment and sign-up.
 - `metadata.owc_comment`, `owc.signup_choice` and `owc.signup_ref` appear in
   `--json` output and as library model fields.
 - `spec/openapi.json` is re-vendored.

@@ -265,8 +265,8 @@ choice, the server names the sign-up at submission when it is unambiguous.
 Read them back in `metadata.owc_comment`, `owc.signup_choice` and
 `owc.signup_ref`.
 
-An argument left as `None` is not changed. To clear `owc_comment` or
-`owc_signup_choice`, name it in `clear`:
+An argument left as `None` is not changed. To clear `comments`,
+`owc_comment` or `owc_signup_choice`, name it in `clear`:
 
 ```python
 client.update_draft(obs_id, version=observation.version, clear=["owc_comment"])

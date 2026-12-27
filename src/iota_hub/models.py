@@ -119,8 +119,8 @@ class PublicDraftUpdateRequest(_Public):
     """Body of ``PATCH /observations/{id}`` -- the client-owned fields.
 
     Sent with ``exclude_unset``: a field not given is left unchanged, and an
-    explicit ``None`` is sent as ``null``, which clears ``owc_comment`` or
-    ``owc_signup_choice``.
+    explicit ``None`` is sent as ``null``, which clears ``comments``,
+    ``owc_comment`` or ``owc_signup_choice``.
     """
 
     version: int

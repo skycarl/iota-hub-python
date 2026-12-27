@@ -50,8 +50,8 @@ from .workflow import WorkflowMixin
 
 _Model = TypeVar("_Model", bound=BaseModel)
 
-#: The draft fields the API documents ``null`` as clearing.
-_CLEARABLE_DRAFT_FIELDS = frozenset({"owc_comment", "owc_signup_choice"})
+#: The draft fields the API clears on an explicit ``null``.
+_CLEARABLE_DRAFT_FIELDS = frozenset({"comments", "owc_comment", "owc_signup_choice"})
 
 
 class Client(WorkflowMixin):
@@ -271,7 +271,7 @@ class Client(WorkflowMixin):
         """``public_update_draft`` -- set the client-owned fields of a draft.
 
         Only the arguments given (not ``None``) are sent; the rest are left as
-        they are on the server. To clear ``owc_comment`` or
+        they are on the server. To clear ``comments``, ``owc_comment`` or
         ``owc_signup_choice``, name it in ``clear`` (a list, not a string):
         it is sent as ``null``. Any other name, or one also given a value,
         is a ``ValueError``.
