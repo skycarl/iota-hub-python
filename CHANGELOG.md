@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 - Unreleased
+
+- `Client.key_exchange_connect_start` lets an application that does not hold
+  the user's OccultWatcher key get a Hub API key: it shows a code, the user
+  approves it in the browser, and the application collects the key with
+  `key_exchange_sign_in_collect`. Each connection gets its own 90-day key. The
+  application needs an id registered with the Hub. The CLI does not expose it.
+- `spec/openapi.json` is re-vendored.
+
 ## 1.4.0 - 2026-12-26
 
 - `Client.update_draft` sets `owc_comment`, the remark shown beside your
