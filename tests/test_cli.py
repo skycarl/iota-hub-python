@@ -1233,6 +1233,31 @@ def test_drafts_files_rm_attachment(runner: CliRunner, mock_api: MockAPI) -> Non
     assert json.loads(result.stdout)["attachments"] == []
 
 
+@pytest.mark.parametrize("as_json", [False, True])
+def test_drafts_files_rm_reports_an_attachment_someone_else_uploaded(
+    runner: CliRunner, mock_api: MockAPI, as_json: bool
+) -> None:
+    message = "You can only delete attachments you uploaded."
+    mock_api.json(
+        "DELETE",
+        f"{GET}/attachments/att-1",
+        {"code": "forbidden", "message": message, "hint": "Not yours."},
+        status=403,
+    )
+    args = ["drafts", "files", "rm", OBS_ID, "attachment", "att-1", "--yes"]
+    result = run(runner, *(["--json"] if as_json else []), *args)
+    assert result.exit_code == 3
+    assert result.stdout == ""
+    if as_json:
+        error = json.loads(result.stderr)
+        assert (error["code"], error["message"]) == ("forbidden", message)
+        assert (error["status"], error["exit_code"]) == (403, 3)
+    else:
+        assert f"error: forbidden: {message}" in result.stderr
+        assert "hint: Not yours." in result.stderr
+    assert len(mock_api.requests) == 1
+
+
 def test_an_unknown_slot_is_rejected_before_any_call(
     runner: CliRunner, mock_api: MockAPI
 ) -> None:

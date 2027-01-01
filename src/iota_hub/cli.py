@@ -1810,6 +1810,7 @@ def drafts_files_add(
     observation of yours this is an amendment: a replaced report must still
     describe the same observation (identity_changed, exit 2, otherwise), and
     once its event is in review the API refuses (already_processed, exit 1).
+    Uploading the current file again, unchanged, is not an amendment.
 
     \b
     Examples:
@@ -1844,6 +1845,10 @@ def drafts_files_rm(
     yes: YesOption = False,
 ) -> None:
     """Clear one file slot on a draft, or remove one attachment by its id.
+
+    On a submitted observation of yours, you can remove only attachments you
+    uploaded; a fixed slot, or a file added by a reviewer or coordinator, is
+    refused (forbidden, exit 3).
 
     \b
     Examples:

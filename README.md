@@ -49,7 +49,9 @@ submissions do not delete the draft.
 | `--timeout S` | Set the wait for checks in seconds. The default is 600; request time is additional. |
 
 Skipped checks appear as warnings with a reason for each one. They do not block
-submission. Check 12 ("Near predicted time"), for example, needs an Occult
+submission of a draft created by the CLI. (On a draft created in the web app, a
+check that failed with an error also has an open finding to dismiss before
+`drafts submit`.) Check 12 ("Near predicted time"), for example, needs an Occult
 Watcher Cloud (OWC) event link. If the Hub cannot select an event, the CLI lists candidates and commands
 to choose one (`drafts owc <id> --pick <owc_event_id>`), provide a link
 (`--link <url>`) or proceed without one (`--none`). Use `submit --draft` to
@@ -181,7 +183,11 @@ the original unchanged. Once the event is in review, replacements return
 `already_processed` (exit `1`); the observation's `status` is then `locked`.
 Contact a coordinator for changes at that stage. A replacement runs the
 observer checks again, but their results appear only on the observation's
-page on IOTA Hub, not in the CLI.
+page on IOTA Hub, not in the CLI. Uploading the current file again, with the
+same name and contents, succeeds and changes nothing.
+
+You can remove attachments you uploaded. Removing one added by a reviewer or
+coordinator, or a main observation file, fails with `forbidden` (exit `3`).
 
 ## API keys and profiles
 

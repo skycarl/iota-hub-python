@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `drafts files rm --help`, `iota-hub guide` and the documentation say that on
+  a submitted observation you can remove only attachments you uploaded. The API
+  refuses others with `forbidden` (exit `3`).
+- They also say that uploading an unchanged file again is not an amendment, and
+  that on a draft created in the web app a check that failed with an error has
+  an open finding to dismiss before submitting.
+- `spec/openapi.json` is re-vendored.
+
 ## 1.5.0 - 2026-12-27
 
 - `Client.key_exchange_connect_start` lets an application that does not hold
