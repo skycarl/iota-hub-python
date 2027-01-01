@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.1 - 2027-01-01
 
 - `drafts files rm --help`, `iota-hub guide` and the documentation say that on
   a submitted observation you can remove only attachments you uploaded. The API
