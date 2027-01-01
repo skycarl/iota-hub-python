@@ -330,7 +330,11 @@ class WorkflowMixin:
         *,
         on_progress: Progress | None = None,
     ) -> PublicObservation:
-        """Put a new file in one slot: init, upload, finalize."""
+        """Put a new file in one slot: init, upload, finalize.
+
+        Uploading the current file again (same name and contents) succeeds and
+        changes nothing, so it does not amend a submitted observation.
+        """
         file = Path(path)
         check_readable(slot, file)
         _say(on_progress, f"Uploading {slot} ({file.name})...")
@@ -682,9 +686,10 @@ SETTLED_OWC_CHOICES = frozenset(
 def skipped_checks(observation: PublicObservation) -> list[PublicSkippedCheck]:
     """The checks of the latest run that did not run (conventions section 8a).
 
-    A skipped check never blocks submit, so a ``ready`` draft can still have
-    some; a client has to say so, loudly, or nobody learns the check did not
-    happen.
+    A skipped check does not block submit on a draft created through the API,
+    so a ``ready`` draft can still have some; a client has to say so, loudly, or
+    nobody learns the check did not happen. On a draft created in the web app, a
+    check with status ``error`` also has an open finding, which does block.
     """
     if observation.checks is None:
         return []

@@ -180,7 +180,9 @@ if result.outcome == "needs_attention":
 ```
 
 `result.skipped_checks` lists checks that could not run. These do not prevent
-submission. Check 12 ("Near predicted time"), for example, needs an Occult
+submission of a draft created through the API. On a draft created in the web
+app, a check with status `error` also has an open finding to dismiss, or
+`submit_draft` fails with `open_findings`. Check 12 ("Near predicted time"), for example, needs an Occult
 Watcher Cloud (OWC) event. If the Hub could not select one,
 `result.owc_commands` lists CLI commands for linking one. The library
 equivalent is `update_draft` (see below).
@@ -325,7 +327,12 @@ returned observation ID to continue the draft or update the submission.
 
 Use `replace_file` to correct a file on your submitted observation. Its status
 changes to `amended`. A replacement report must describe the same observation;
-otherwise, the API rejects it with `identity_changed`.
+otherwise, the API rejects it with `identity_changed`. Uploading the current
+file again, with the same name and contents, succeeds and changes nothing:
+`amendment_count` stays the same.
+
+`delete_attachment` removes only attachments you uploaded. For one added by a
+reviewer or coordinator it raises `AuthError` with code `forbidden`.
 
 Once the event enters review, the owner can no longer change its files
 (`already_processed`). The observation's `status` is then `locked`, so

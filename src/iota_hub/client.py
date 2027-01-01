@@ -220,7 +220,11 @@ class Client(WorkflowMixin):
     def delete_attachment(
         self, observation_id: str, attachment_id: str
     ) -> PublicObservation:
-        """``public_delete_attachment`` — remove one attachment by id."""
+        """``public_delete_attachment`` — remove one attachment by id.
+
+        On a submitted observation an owner can remove only attachments they
+        uploaded; any other is ``403 forbidden`` (:class:`AuthError`).
+        """
         response = self.http.request(
             "DELETE",
             f"/observations/{_seg(observation_id)}/attachments/{_seg(attachment_id)}",

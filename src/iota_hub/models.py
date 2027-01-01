@@ -243,7 +243,11 @@ class PublicFinding(_Public):
 
 
 class PublicSkippedCheck(_Public):
-    """A check that did not run on this draft, and why. Never blocks submit."""
+    """A check that did not run on this draft, and why.
+
+    It does not block submit on a draft created through the API. On one created
+    in the web app, a check with status ``error`` also has an open finding.
+    """
 
     check_number: int
     code: str

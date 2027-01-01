@@ -150,7 +150,11 @@ next steps. Conflicts with existing event files must be resolved in the web app.
 
 ### Skipped checks and the OWC link
 
-Checks that could not run appear as warnings. They do not prevent submission.
+Checks that could not run appear as warnings. They do not prevent submission
+of a draft created by the CLI. On a draft created in the web app, a check that
+failed with an error also has an open finding: dismiss it before submitting, or
+`drafts submit` fails with `open_findings` (exit code `4`).
+
 For example, check 12 ("Near predicted time") needs a link to the Occult
 Watcher Cloud (OWC) event.
 
@@ -241,7 +245,11 @@ Use the same file command to replace a submitted file:
 
 The observation's status changes to `amended`. If you replace the report,
 it must still describe the same observation. Otherwise, the API rejects it
-with `identity_changed` (exit code `2`).
+with `identity_changed` (exit code `2`). Uploading the current file again, with
+the same name and contents, succeeds and changes nothing.
+
+You can remove attachments you uploaded. Removing one added by a reviewer or
+coordinator, or a main observation file, fails with `forbidden` (exit code `3`).
 
 Once the event enters review, you can no longer change its files
 (`already_processed`, exit code `1`). The observation's `status` is then
